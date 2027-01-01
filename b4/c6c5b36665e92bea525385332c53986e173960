@@ -1,0 +1,16 @@
+go.mod
+  h_c82b19fdcb9818 14
+go.sum
+  h_c82b19fdcb9818 154-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b4c6c5b36665e92bea525385332c53986e173960",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
