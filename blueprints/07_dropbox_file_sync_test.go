@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	"github.com/everything-dies/mtc-blueprints/app"
 	"github.com/everything-dies/mtc-blueprints/internal/circle3"
 	blobgateway "github.com/everything-dies/mtc-blueprints/services/blob-gateway"
@@ -115,8 +116,9 @@ func TestFileSync07DropboxMinIOPresignAndVerifyPG17(t *testing.T) {
 	waitTracked(t, server.Client(), server.URL+loc4, "acme-token")
 
 	// Verify status = 'committed'
+	admin := storetest.Admin(t, pool)
 	var status string
-	err = pool.QueryRow(t.Context(), "SELECT status FROM public.sync_files WHERE id = $1 AND tenant = 'acme'", out1.FileID).Scan(&status)
+	err = admin.QueryRow(t.Context(), "SELECT status FROM public.sync_files WHERE id = $1 AND tenant = 'acme'", out1.FileID).Scan(&status)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +161,7 @@ func TestFileSync07DropboxMinIOPresignAndVerifyPG17(t *testing.T) {
 	waitTracked(t, server.Client(), server.URL+tLoc4, "acme-token")
 
 	var tamperedStatus string
-	_ = pool.QueryRow(t.Context(), "SELECT status FROM public.sync_files WHERE id = $1", tOut1.FileID).Scan(&tamperedStatus)
+	_ = admin.QueryRow(t.Context(), "SELECT status FROM public.sync_files WHERE id = $1", tOut1.FileID).Scan(&tamperedStatus)
 	if tamperedStatus != "checksum_mismatch" {
 		t.Fatalf("expected checksum_mismatch, got %s", tamperedStatus)
 	}

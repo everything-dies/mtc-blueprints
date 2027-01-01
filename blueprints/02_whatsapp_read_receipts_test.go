@@ -13,6 +13,7 @@ import (
 
 	"github.com/everything-dies/mechanization-takes-command/platform"
 	"github.com/everything-dies/mechanization-takes-command/platform/fake"
+	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	"github.com/everything-dies/mtc-blueprints/app"
 	coalesce "github.com/everything-dies/mtc-coalesce"
 	realtime "github.com/everything-dies/mtc-realtime"
@@ -81,10 +82,6 @@ func TestReceipts02WhatsAppCrossReplicaPG17(t *testing.T) {
 			}
 			defer func() { _ = tx.Rollback(ctx) }()
 
-			_, err = tx.Exec(ctx, `SET LOCAL ROLE service_contracts_app`)
-			if err != nil {
-				return err
-			}
 			_, err = tx.Exec(ctx, `SELECT set_config('app.tenant', $1, true)`, tenant)
 			if err != nil {
 				return err
@@ -171,8 +168,9 @@ func TestReceipts02WhatsAppCrossReplicaPG17(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	admin := storetest.Admin(t, pool)
 	var maxSeq int64
-	err = pool.QueryRow(ctx, "SELECT last_read_seq FROM public.chat_read_cursors WHERE conversation_id = 'room-1' AND participant_id = 'p-1' AND tenant = 'acme'").Scan(&maxSeq)
+	err = admin.QueryRow(ctx, "SELECT last_read_seq FROM public.chat_read_cursors WHERE conversation_id = 'room-1' AND participant_id = 'p-1' AND tenant = 'acme'").Scan(&maxSeq)
 	if err != nil {
 		t.Fatal(err)
 	}

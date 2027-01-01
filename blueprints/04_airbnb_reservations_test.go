@@ -9,9 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/everything-dies/mechanization-takes-command/platform"
-	"github.com/everything-dies/mechanization-takes-command/platform/fake"
-	"github.com/everything-dies/mechanization-takes-command/platform/postgres"
+	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	"github.com/everything-dies/mtc-blueprints/app"
 	"github.com/everything-dies/mtc-blueprints/service"
 	mtcguard "github.com/everything-dies/mtc-guard"
@@ -19,32 +17,24 @@ import (
 
 func TestReservations04AirbnbOverlapAndGuardPG17(t *testing.T) {
 	pool := requirePG(t)
+	admin := storetest.Admin(t, pool)
 
-	_, err := pool.Exec(t.Context(), `CREATE EXTENSION IF NOT EXISTS btree_gist`)
+	_, err := admin.Exec(t.Context(), `CREATE EXTENSION IF NOT EXISTS btree_gist`)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	_, err = pool.Exec(t.Context(), `
+	_, err = admin.Exec(t.Context(), `
 		ALTER TABLE public.reservations 
 		ADD CONSTRAINT reservations_no_overlap 
 		EXCLUDE USING gist (tenant WITH =, listing_id WITH =, daterange(check_in, check_out, '[)') WITH &&) 
 		WHERE (status IN ('held', 'confirmed'))
 	`)
 	if err != nil {
-		t.Logf("Constraint might already exist: %v", err)
+		t.Fatal(err)
 	}
 
-	db := postgres.New(pool, postgres.WithMigrations(migrations))
-	deps := platform.Dependencies{
-		Store:  db,
-		Clock:  fake.NewClock(),
-		Logger: &fake.Logger{},
-		Tokens: fake.Tokens{
-			"acme-token":   {UserID: "alice", Tenant: "acme", Grants: map[string][]string{"acme": {"read", "write"}}},
-			"globex-token": {UserID: "bob", Tenant: "globex", Grants: map[string][]string{"globex": {"read", "write"}}},
-		},
-	}
+	deps := newDependencies(pool, nil)
 	svc, err := service.NewServiceWithServices(deps, app.Services{})
 	if err != nil {
 		t.Fatal(err)

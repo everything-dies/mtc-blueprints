@@ -10,18 +10,20 @@ import (
 	"time"
 
 	"github.com/everything-dies/mechanization-takes-command/platform"
+	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	"github.com/everything-dies/mtc-blueprints/app"
 	"github.com/everything-dies/mtc-blueprints/internal/circle3"
 )
 
 func TestAutocomplete08GoogleOutboxToMeilisearchPG17(t *testing.T) {
 	pool := requirePG(t)
+	admin := storetest.Admin(t, pool)
 
-	_, err := pool.Exec(t.Context(), `CREATE EXTENSION IF NOT EXISTS pg_trgm`)
+	_, err := admin.Exec(t.Context(), `CREATE EXTENSION IF NOT EXISTS pg_trgm`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = pool.Exec(t.Context(), `CREATE INDEX IF NOT EXISTS catalog_terms_trgm_idx ON public.catalog_terms USING gin (term gin_trgm_ops)`)
+	_, err = admin.Exec(t.Context(), `CREATE INDEX IF NOT EXISTS catalog_terms_trgm_idx ON public.catalog_terms USING gin (term gin_trgm_ops)`)
 	if err != nil {
 		t.Fatal(err)
 	}

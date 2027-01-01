@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/everything-dies/mechanization-takes-command/platform"
+	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	"github.com/everything-dies/mtc-blueprints/app"
 	"github.com/everything-dies/mtc-blueprints/internal/circle3"
 )
@@ -173,11 +174,12 @@ func TestTranscode09YouTubeABRFfmpegHLSMinIOPG17(t *testing.T) {
 	_ = resp.Body.Close()
 
 	// Wait for background outbox FFmpeg worker to publish manifest (up to 30s).
+	admin := storetest.Admin(t, pool)
 	deadline := time.Now().Add(30 * time.Second)
 	published := false
 	for time.Now().Before(deadline) {
 		var status, manifest string
-		qErr := pool.QueryRow(t.Context(), "SELECT status, manifest_key FROM public.video_assets WHERE id = $1 AND tenant = 'acme'", out.VideoID).Scan(&status, &manifest)
+		qErr := admin.QueryRow(t.Context(), "SELECT status, manifest_key FROM public.video_assets WHERE id = $1 AND tenant = 'acme'", out.VideoID).Scan(&status, &manifest)
 		if qErr != nil {
 			t.Fatal(qErr)
 		}

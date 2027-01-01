@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	"github.com/everything-dies/mtc-blueprints/app"
 	"github.com/everything-dies/mtc-blueprints/internal/circle3"
 	llmgateway "github.com/everything-dies/mtc-blueprints/services/llm-gateway"
@@ -57,8 +58,9 @@ func TestInference05ChatGPTStopGeneratingPG17(t *testing.T) {
 
 	waitTracked(t, server.Client(), server.URL+loc, "acme-token")
 
+	admin := storetest.Admin(t, pool)
 	var completionText, completionModel string
-	err := pool.QueryRow(t.Context(), "SELECT response_text, model_name FROM public.prompt_completions WHERE prompt_text = 'Say hello' AND tenant = 'acme'").Scan(&completionText, &completionModel)
+	err := admin.QueryRow(t.Context(), "SELECT response_text, model_name FROM public.prompt_completions WHERE prompt_text = 'Say hello' AND tenant = 'acme'").Scan(&completionText, &completionModel)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	"github.com/everything-dies/mtc-blueprints/app"
 	coalesce "github.com/everything-dies/mtc-coalesce"
 	"github.com/jackc/pgx/v5"
@@ -26,16 +27,17 @@ func (l *locationCoalescer) RecordLocation(ctx context.Context, tenant, driverID
 
 func TestLocation06UberPostGISAndCoalescePG17(t *testing.T) {
 	pool := requirePG(t)
+	admin := storetest.Admin(t, pool)
 
-	_, err := pool.Exec(t.Context(), `CREATE EXTENSION IF NOT EXISTS postgis`)
+	_, err := admin.Exec(t.Context(), `CREATE EXTENSION IF NOT EXISTS postgis`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = pool.Exec(t.Context(), `ALTER TABLE public.driver_locations ADD COLUMN IF NOT EXISTS geom geography(Point, 4326)`)
+	_, err = admin.Exec(t.Context(), `ALTER TABLE public.driver_locations ADD COLUMN IF NOT EXISTS geom geography(Point, 4326)`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = pool.Exec(t.Context(), `CREATE INDEX IF NOT EXISTS driver_locations_geom_gix ON public.driver_locations USING gist (geom)`)
+	_, err = admin.Exec(t.Context(), `CREATE INDEX IF NOT EXISTS driver_locations_geom_gix ON public.driver_locations USING gist (geom)`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,10 +57,6 @@ func TestLocation06UberPostGISAndCoalescePG17(t *testing.T) {
 			}
 			defer func() { _ = tx.Rollback(ctx) }()
 
-			_, err = tx.Exec(ctx, `SET LOCAL ROLE service_contracts_app`)
-			if err != nil {
-				return err
-			}
 			_, err = tx.Exec(ctx, `SELECT set_config('app.tenant', $1, true)`, tenant)
 			if err != nil {
 				return err
@@ -130,10 +128,6 @@ func TestLocation06UberPostGISAndCoalescePG17(t *testing.T) {
 	}
 	defer func() { _ = tx.Rollback(t.Context()) }()
 
-	_, err = tx.Exec(t.Context(), `SET LOCAL ROLE service_contracts_app`)
-	if err != nil {
-		t.Fatal(err)
-	}
 	_, err = tx.Exec(t.Context(), `SELECT set_config('app.tenant', 'acme', true)`)
 	if err != nil {
 		t.Fatal(err)

@@ -17,6 +17,7 @@ import (
 	"github.com/everything-dies/mtc-blueprints/app"
 	"github.com/everything-dies/mtc-blueprints/service"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/riverqueue/river"
 )
 
 var migrations = os.DirFS("../store/migrations")
@@ -29,31 +30,47 @@ func TestMain(m *testing.M) {
 }
 
 func requirePG(t *testing.T) *pgxpool.Pool {
+	t.Helper()
 	if os.Getenv("STORETEST_DATABASE_URL") == "" {
 		t.Skip("STORETEST_DATABASE_URL unset")
 	}
 	return storetest.New(t, "INSERT INTO public.tenants (id, name, region) VALUES ('acme', 'Acme Corp', 'eu'), ('globex', 'Globex Corp', 'eu')")
 }
 
+type noopSink struct{}
+
+func (noopSink) Send(context.Context, platform.Outbound, platform.Delivery) error { return nil }
+
 type sinkMap map[string]platform.Sink
 
 func (m sinkMap) Lookup(name string) (platform.Sink, bool) {
-	s, ok := m[name]
-	return s, ok
+	if s, ok := m[name]; ok && s != nil {
+		return s, true
+	}
+	return noopSink{}, true
 }
 
-func startService(t *testing.T, pool *pgxpool.Pool, svcs app.Services, sinks map[string]platform.Sink) *httptest.Server {
+func newDependencies(pool *pgxpool.Pool, sinks map[string]platform.Sink) platform.Dependencies {
 	db := postgres.New(pool, postgres.WithMigrations(migrations))
-	deps := platform.Dependencies{
-		Store:  db,
-		Clock:  fake.NewClock(),
-		Logger: &fake.Logger{},
+	return platform.Dependencies{
+		Store:      db,
+		Deliveries: db,
+		Operations: postgres.Operations{},
+		Flows:      postgres.Flows{},
+		Jobs:       postgres.NewWorkerJobs(pool, river.Config{TestOnly: true, LeaderElectionDisabled: true}),
+		Clock:      platform.WallClock{},
+		Logger:     &fake.Logger{},
 		Tokens: fake.Tokens{
 			"acme-token":   {UserID: "alice", Tenant: "acme", Grants: map[string][]string{"acme": {"read", "write"}}},
 			"globex-token": {UserID: "bob", Tenant: "globex", Grants: map[string][]string{"globex": {"read", "write"}}},
 		},
 		Sinks: sinkMap(sinks),
 	}
+}
+
+func startService(t *testing.T, pool *pgxpool.Pool, svcs app.Services, sinks map[string]platform.Sink) *httptest.Server {
+	t.Helper()
+	deps := newDependencies(pool, sinks)
 	svc, err := service.NewServiceWithServices(deps, svcs)
 	if err != nil {
 		t.Fatal(err)
@@ -72,6 +89,7 @@ func startService(t *testing.T, pool *pgxpool.Pool, svcs app.Services, sinks map
 }
 
 func doJSON(t *testing.T, client *http.Client, method, url, token string, body string) *http.Response {
+	t.Helper()
 	var req *http.Request
 	var err error
 	if body != "" {

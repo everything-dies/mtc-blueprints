@@ -38,10 +38,6 @@ func TestLikes01InstagramShardedPG17(t *testing.T) {
 			}
 			defer func() { _ = tx.Rollback(ctx) }()
 
-			_, flushErr = tx.Exec(ctx, `SET LOCAL ROLE service_contracts_app`)
-			if flushErr != nil {
-				return flushErr
-			}
 			_, flushErr = tx.Exec(ctx, `SELECT set_config('app.tenant', $1, true)`, tenant)
 			if flushErr != nil {
 				return flushErr

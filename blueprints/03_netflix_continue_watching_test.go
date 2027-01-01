@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	"github.com/everything-dies/mtc-blueprints/app"
 	coalesce "github.com/everything-dies/mtc-coalesce"
 )
@@ -46,10 +47,6 @@ func TestPlayback03NetflixContinueWatchingPG17(t *testing.T) {
 			}
 			defer func() { _ = tx.Rollback(ctx) }()
 
-			_, flushErr = tx.Exec(ctx, `SET LOCAL ROLE service_contracts_app`)
-			if flushErr != nil {
-				return flushErr
-			}
 			_, flushErr = tx.Exec(ctx, `SELECT set_config('app.tenant', $1, true)`, tenant)
 			if flushErr != nil {
 				return flushErr
@@ -116,8 +113,9 @@ func TestPlayback03NetflixContinueWatchingPG17(t *testing.T) {
 		t.Fatal(closeErr)
 	}
 
+	admin := storetest.Admin(t, pool)
 	var pos int64
-	err = pool.QueryRow(t.Context(), "SELECT position_sec FROM public.playback_checkpoints WHERE profile_id = 'profile-1' AND media_id = 'ep-42' AND tenant = 'acme'").Scan(&pos)
+	err = admin.QueryRow(t.Context(), "SELECT position_sec FROM public.playback_checkpoints WHERE profile_id = 'profile-1' AND media_id = 'ep-42' AND tenant = 'acme'").Scan(&pos)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,7 +125,7 @@ func TestPlayback03NetflixContinueWatchingPG17(t *testing.T) {
 
 	// 0 globex leaks
 	var globexCount int
-	err = pool.QueryRow(t.Context(), "SELECT COUNT(*) FROM public.playback_checkpoints WHERE tenant = 'globex'").Scan(&globexCount)
+	err = admin.QueryRow(t.Context(), "SELECT COUNT(*) FROM public.playback_checkpoints WHERE tenant = 'globex'").Scan(&globexCount)
 	if err != nil {
 		t.Fatal(err)
 	}

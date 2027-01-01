@@ -14,6 +14,7 @@ require (
 	github.com/everything-dies/mtc-guard v0.1.1
 	github.com/everything-dies/mtc-realtime v0.2.0
 	github.com/jackc/pgx/v5 v5.14.1
+	github.com/riverqueue/river v0.51.2
 	go.opentelemetry.io/otel/metric v1.48.0
 )
 
@@ -115,7 +116,6 @@ require (
 	github.com/pressly/goose/v3 v3.30.2 // indirect
 	github.com/qmuntal/stateless v1.8.0 // indirect
 	github.com/r3labs/diff/v3 v3.0.2 // indirect
-	github.com/riverqueue/river v0.51.2 // indirect
 	github.com/riverqueue/river/riverdriver v0.51.2 // indirect
 	github.com/riverqueue/river/riverdriver/riverpgxv5 v0.51.2 // indirect
 	github.com/riverqueue/river/rivershared v0.51.2 // indirect
