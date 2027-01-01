@@ -47,6 +47,7 @@ go test -race -v ./blueprints/...
 
 ## References
 
+- [Reproducible Throughput & Tail-Latency Benchmarks (Live PG 17 + gRPC + Blood WASM)](./BENCHMARKS.md)
 - [Whiteboard Theater vs. Engineering Reality](https://mtc.everything-dies.org/articles/whiteboard-theater/)
 - [The mtc Ecosystem](https://mtc.everything-dies.org/#ecosystem)
 - [Anatomy X-Ray](https://everything-dies.github.io/mtc-blueprints/)

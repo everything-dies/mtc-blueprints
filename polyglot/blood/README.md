@@ -27,8 +27,8 @@ Because Blood explicitly warns that its pre-alpha TLS and database stack is unau
 - Loaded in-process inside Go via [`internal/circle3/blood_kernel.go`](../../internal/circle3/blood_kernel.go) on [`wazero`](https://wazero.io/) (**pure Go, zero CGo, hard 4 MiB memory cap, fail-closed assertion that `len(ImportedFunctions()) == 0`**).
 
 ### Honest Trade-Off: When to Use WASM vs. Native Sidecar
-- **Blood → WASM (`wazero`, 0 CGo):** Ideal for **sandboxed pure compute / tenant-extensible scoring or pricing rules** where triple isolation (`needs {}` + WASM linear memory + `mtc` tx wall) matters more than the ~1–5 µs WASM boundary call cost.
-- **Native Blood sidecar (`generated.blood` / HTTP / gRPC):** Ideal for **high-throughput network/SIMD engines** where you want full native CPU speed without WASM call boundaries.
+- **Blood → WASM (`wazero`, 0 CGo):** Measured at **`64.8 ns/op` on Apple M5 (15.4M calls/s, ~50 ns sandbox overhead)** and **`155.3 ns/op` on Linux Xeon (6.4M calls/s)** in [`BENCHMARKS.md`](../../BENCHMARKS.md) — genuinely fast enough for hot-path sandboxed pure compute & tenant-extensible scoring/pricing rules with triple isolation (`needs {}` + WASM linear memory + `mtc` tx wall).
+- **Native Blood sidecar (`generated.blood` / HTTP / gRPC):** Ideal for **stateful in-memory engines or multi-core SIMD/network daemons** (e.g., `fst` tries, `H3` spatial indexes, `tokio`/Blood socket edges) that need OS threads, mmap, or sockets.
 
 ---
 
