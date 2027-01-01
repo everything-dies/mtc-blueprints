@@ -1,0 +1,18 @@
+BENCHMARKS.md
+  h_c82b19fdcb9818 1-74
+README.md
+  h_c82b19fdcb9818 50
+polyglot/blood/README.md
+  h_c82b19fdcb9818 30-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f4504611877eb723a031ddee4ac9f63c02abac8c",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
