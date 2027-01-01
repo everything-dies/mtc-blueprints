@@ -51,8 +51,18 @@ func (m sinkMap) Lookup(name string) (platform.Sink, bool) {
 }
 
 func newDependencies(pool *pgxpool.Pool, sinks map[string]platform.Sink) platform.Dependencies {
+	deployment := platform.Deployment{
+		Region: "eu",
+		Intervals: map[string]time.Duration{
+			"retainSent": 24 * time.Hour,
+			"alertAfter": 5 * time.Minute,
+			"alertEvery": time.Minute,
+		},
+	}
 	db := postgres.New(pool, postgres.WithMigrations(migrations))
 	return platform.Dependencies{
+		Deployment: deployment,
+		Tenants:    postgres.NewTenants(pool, deployment),
 		Store:      db,
 		Deliveries: db,
 		Operations: postgres.Operations{},
