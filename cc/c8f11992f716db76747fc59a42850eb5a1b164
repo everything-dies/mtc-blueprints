@@ -1,0 +1,50 @@
+.github/workflows/ci.yml
+  h_c82b19fdcb9818 48,50-55,90
+.gitignore
+  h_c82b19fdcb9818 21-22
+README.md
+  h_c82b19fdcb9818 27-28
+blueprints/11_polyglot_blood_test.go
+  h_c82b19fdcb9818 1-184
+cmd/gen-blood/main.go
+  h_c82b19fdcb9818 1-60
+go.mod
+  h_c82b19fdcb9818 19
+go.sum
+  h_c82b19fdcb9818 408-409
+internal/bloodgen/gen.go
+  h_c82b19fdcb9818 1-398
+internal/circle3/blood_kernel.go
+  h_c82b19fdcb9818 1-170
+internal/circle3/blood_kernel_test.go
+  h_c82b19fdcb9818 1-88
+polyglot/blood/README.md
+  h_c82b19fdcb9818 1-53
+polyglot/blood/client/package.blood
+  h_c82b19fdcb9818 1-16
+polyglot/blood/client/package.lock
+  h_c82b19fdcb9818 1-52
+polyglot/blood/client/src/client_tests.blood
+  h_c82b19fdcb9818 1-32
+polyglot/blood/client/src/generated.blood
+  h_c82b19fdcb9818 1-332
+polyglot/blood/client/src/main.blood
+  h_c82b19fdcb9818 1-102
+polyglot/blood/kernel/package.blood
+  h_c82b19fdcb9818 1-9
+polyglot/blood/kernel/src/kernel.blood
+  h_c82b19fdcb9818 1-153
+polyglot/blood/kernel/src/kernel_tests.blood
+  h_c82b19fdcb9818 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ccc8f11992f716db76747fc59a42850eb5a1b164",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
