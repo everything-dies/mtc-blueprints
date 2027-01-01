@@ -45,17 +45,20 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: go.sum
-      - name: Install FFmpeg and start MinIO (S3-compatible Circle 3 storage)
+      - name: Install FFmpeg and start RustFS (Apache-2.0 S3-compatible Circle 3 storage)
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          docker run -d --name minio \
+          mkdir -p /tmp/rustfs-data
+          chmod 777 /tmp/rustfs-data
+          docker run -d --name rustfs \
             -p 127.0.0.1:9000:9000 \
-            -e MINIO_ROOT_USER=minioadmin \
-            -e MINIO_ROOT_PASSWORD=minioadmin \
-            minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
+            -v /tmp/rustfs-data:/data \
+            -e RUSTFS_ACCESS_KEY=minioadmin \
+            -e RUSTFS_SECRET_KEY=minioadmin \
+            rustfs/rustfs:latest /data
           for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:9000/minio/health/live && curl -sf http://127.0.0.1:7700/health; then
-              echo "MinIO and Meilisearch ready"
+            if curl -s -o /dev/null http://127.0.0.1:9000/ && curl -sf http://127.0.0.1:7700/health; then
+              echo "RustFS S3 and Meilisearch ready"
               break
             fi
             sleep 1
