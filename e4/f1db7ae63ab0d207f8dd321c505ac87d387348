@@ -1,0 +1,32 @@
+blueprints/02_whatsapp_read_receipts_test.go
+  h_c82b19fdcb9818 16,171,173
+blueprints/03_netflix_continue_watching_test.go
+  h_c82b19fdcb9818 10,116,118,128
+blueprints/04_airbnb_reservations_test.go
+  h_c82b19fdcb9818 12,20,22,27,34,37
+blueprints/05_chatgpt_stop_generating_test.go
+  h_c82b19fdcb9818 12,61,63
+blueprints/06_uber_live_location_test.go
+  h_c82b19fdcb9818 9,30,32,36,40
+blueprints/07_dropbox_file_sync_test.go
+  h_c82b19fdcb9818 15,119,121,164
+blueprints/08_google_autocomplete_test.go
+  h_c82b19fdcb9818 13,20,22,26
+blueprints/09_youtube_abr_test.go
+  h_c82b19fdcb9818 17,177,182
+blueprints/harness_test.go
+  h_c82b19fdcb9818 20,33,40-43,47-50,53,55-62,69-73,92
+go.mod
+  h_c82b19fdcb9818 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e4f1db7ae63ab0d207f8dd321c505ac87d387348",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
