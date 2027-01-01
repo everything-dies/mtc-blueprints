@@ -18,3 +18,5 @@
 tmp/
 _site/
 polyglot/rust-grpc/target/
+polyglot/blood/**/.blood/
+*.wasm

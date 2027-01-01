@@ -1,0 +1,9 @@
+/// `mtc_blood_kernel`: freestanding zero-capability (`caps: []`), zero-`unsafe`,
+/// zero-host-import wasm32 compute kernels for `mtc-blueprints` executed inside Go via `wazero`.
+Package {
+    name: "mtc_blood_kernel"
+    src: "src"
+    entry: "mtc_blood_kernel.root"
+    caps: []
+    ffi: Ffi { symbols: ["b_score_*", "b_kernel_root"] }
+}

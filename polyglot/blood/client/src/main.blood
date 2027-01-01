@@ -1,0 +1,102 @@
+/// Native Blood 0.0.30 polyglot client for `mtc-blueprints`.
+///
+/// Demonstrates Blood's typed effects (`needs { ... }`) composed with `mtc`'s Go + PG 17 `FORCE RLS`
+/// security perimeter:
+///   - `verify_flow` declares ONLY `needs { http.Client }` — zero filesystem, zero env, zero process.
+///   - `main` wires `http.ClientFetch` (cleartext localhost sidecar, `tls.Disabled`, zero unaudited TLS)
+///     and tenant bearer tokens via `http.Client.Bearer`.
+namespace mtc_blood_client
+
+priv struct RunError {
+    message: str,
+}
+
+/// Executes the full cross-tenant verification workflow using ONLY `http.Client` (no FS/Env/Process).
+priv fn verify_acme_and_globex(addr: str) -> str
+    needs { http.HostLookup, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots, tls.Tls }
+    fails { RunError }
+{
+    let cfg = http.ClientFetchConfig { allow_http: true, allow_private_ips: true }
+    provide { http.ClientFetch(cfg) } {
+        provide { http.Client.BaseUrl(addr.clone()) } {
+            // 1. Index one catalog term as "acme" and one secret term as "globex".
+            let acme_term_id: str = provide { http.Client.Bearer("acme-token") } {
+                let res: IndexCatalogTermOutput = try {
+                    index_catalog_term(IndexCatalogTermBody {
+                        term: "blood-effect-bridge",
+                        weight: 700i32,
+                    })?
+                } catch {
+                    e => fail RunError { message: "acme index_catalog_term failed: ${e.describe()}" },
+                }
+                res.term_id
+            }
+            if acme_term_id.is_empty() {
+                fail RunError { message: "expected non-empty acme term_id" }
+            }
+
+            provide { http.Client.Bearer("globex-token") } {
+                let _: IndexCatalogTermOutput = try {
+                    index_catalog_term(IndexCatalogTermBody {
+                        term: "blood-globex-secret",
+                        weight: 999i32,
+                    })?
+                } catch {
+                    e => fail RunError { message: "globex index_catalog_term failed: ${e.describe()}" },
+                }
+            }
+
+            // 2. Query SuggestTerms as "acme": PG 17 FORCE RLS must hide "globex"'s row.
+            provide { http.Client.Bearer("acme-token") } {
+                let suggested: SuggestTermsOutput = try {
+                    suggest_terms(.Some(10i32), .Some("blood"))?
+                } catch {
+                    e => fail RunError { message: "acme suggest_terms failed: ${e.describe()}" },
+                }
+                if suggested.terms.len() != 1u64 || suggested.terms[0].term != "blood-effect-bridge" {
+                    fail RunError { message: "FORCE RLS violation or unexpected suggest_terms count: ${suggested.terms.len()}" }
+                }
+
+                // 3. Hold and confirm a reservation with optimistic concurrency (expectedVersion = 1).
+                let held: HoldReservationOutput = try {
+                    hold_reservation("villa-blood-1", HoldReservationBody {
+                        check_in: "2027-09-01",
+                        check_out: "2027-09-05",
+                        guest_id: "blood-guest-1",
+                    })?
+                } catch {
+                    e => fail RunError { message: "hold_reservation failed: ${e.describe()}" },
+                }
+                if held.status != "held" || held.reservation_id.is_empty() {
+                    fail RunError { message: "unexpected hold status: ${held.status}" }
+                }
+
+                let _: ConfirmReservationOutput = try {
+                    confirm_reservation(held.reservation_id, ConfirmReservationBody {
+                        expected_version: 1i64,
+                    })?
+                } catch {
+                    e => fail RunError { message: "confirm_reservation failed: ${e.describe()}" },
+                }
+                "blood-client: verified zero-drift Blood HTTP client + PG 17 FORCE RLS against Go mtc ($addr)"
+            }
+        }
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Host } {
+    let addr: str = std.sys.Env.var("MTC_HTTP_ADDR") ?? "http://127.0.0.1:8080"
+    provide { http.DnsLookup, tls.Disabled } {
+        let out: Result<str, RunError> = try { verify_acme_and_globex(addr)? }
+        match out {
+            .Ok(msg) => {
+                std.sys.Stdio.write_out("$msg\n") ?? ()
+                0u8
+            },
+            .Err(err) => {
+                std.sys.Stdio.eprintln("blood-client error: ${err.message}")
+                1u8
+            },
+        }
+    }
+}

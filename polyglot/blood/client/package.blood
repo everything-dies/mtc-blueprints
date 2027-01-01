@@ -1,0 +1,16 @@
+/// `mtc_blood_client`: native Blood HTTP client generated deterministically from
+/// `mtc-blueprints/openapi.json` (zero drift, typed `needs { http.Client }` effects,
+/// `tls.Disabled` for local sidecar traffic — zero unaudited TLS).
+Package {
+    name: "mtc_blood_client"
+    src: "src"
+    entry: "mtc_blood_client.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "tls", source: .Blood, caps: [.Fs] }
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
+    ]
+}

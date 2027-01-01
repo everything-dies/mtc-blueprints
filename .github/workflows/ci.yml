@@ -45,9 +45,14 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: go.sum
-      - name: Install FFmpeg, protoc, and start RustFS (Apache-2.0 S3-compatible Circle 3 storage)
+      - name: Install FFmpeg, protoc, Blood, lld/clang, and start RustFS (Apache-2.0 S3-compatible Circle 3 storage)
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg protobuf-compiler
+          sudo apt-get update && sudo apt-get install -y ffmpeg protobuf-compiler lld clang
+          curl -fsSL https://blood-lang.org/install.sh | sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          echo "BLOOD_CC=$(command -v clang)" >> "$GITHUB_ENV"
+          "$HOME/.blood/bin/blood" --version
+          (cd polyglot/blood/client && "$HOME/.blood/bin/blood" pkg fetch)
           mkdir -p /tmp/rustfs-data
           chmod 777 /tmp/rustfs-data
           docker run -d --name rustfs \
@@ -82,6 +87,7 @@ jobs:
           diff -u anatomy.json /tmp/anatomy.check.json
           go tool mtc-grpc -openapi openapi.json -anatomy anatomy.json -package blueprints.v1 -out /tmp/service.check.proto
           diff -u service.proto /tmp/service.check.proto
+          go run ./cmd/gen-blood -check
       - name: Run full live 9-blueprint verification suite (PG 17 + PostGIS + MinIO + Meilisearch + FFmpeg)
         run: ./verify.sh
       - name: Run strict golangci-lint and staticcheck

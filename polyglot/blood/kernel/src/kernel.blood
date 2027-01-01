@@ -1,0 +1,153 @@
+/// Pure Circle 3 compute kernels for `mtc-blueprints`, compiled to freestanding
+/// `wasm32-unknown-unknown` with `caps: []` (zero host imports, zero `unsafe`, zero heap allocs).
+///
+/// Executed in-process inside Go via `wazero` (zero CGo), proving triple capability isolation:
+/// Blood compile-time `needs {}` + WASM linear-memory sandbox + `mtc` transaction wall.
+namespace mtc_blood_kernel
+
+/// Absolute difference of two `i32` coordinates in microdegrees (`1e-6` deg), returned as `u64`.
+priv fn abs_diff_i32(a: i32, b: i32) -> u64 {
+    let diff: i64 = a.to_i64() - b.to_i64()
+    if diff < 0i64 { (0i64 - diff).to_u64() } else { diff.to_u64() }
+}
+
+/// Deterministic integer square root (floor) without floating-point nondeterminism.
+priv fn isqrt_u64(n: u64) -> u64 {
+    if n < 2u64 { return n }
+    let x: u64 = n
+    let y: u64 = (x + 1u64) / 2u64
+    while y < x {
+        x = y
+        y = (x + n / x) / 2u64
+    }
+    x
+}
+
+/// Blueprint 06 (Uber Live Location) pure dispatch scorer:
+/// Computes Manhattan-scaled Euclidean distance in meters (equirectangular approximation at mid-lat),
+/// ETA in seconds (assuming 9 m/s urban speed), and dynamic surge multiplier in basis points
+/// (`10000` = 1.00x, capped at `35000` = 3.50x).
+///
+/// Bit-packed `u64` return layout (zero heap allocation, zero FFI struct marshaling):
+///   bits 40..63 (24 bits): distance_meters (capped at 16,777,215 m)
+///   bits 20..39 (20 bits): eta_seconds     (capped at 1,048,575 s)
+///   bits  0..19 (20 bits): surge_bps       (10000..35000)
+/// Pure Blood implementation callable from both `@export` WASM shims and `@budget` tests.
+pub fn score_dispatch(
+    driver_lat_e6: i32,
+    driver_lon_e6: i32,
+    rider_lat_e6: i32,
+    rider_lon_e6: i32,
+    active_drivers: u32,
+    pending_riders: u32,
+) -> u64 {
+    // 1 microdegree of latitude ≈ 0.11132 m; scale longitude by ~0.71 (mid-latitude Berlin/SF).
+    let dlat_m: u64 = (abs_diff_i32(driver_lat_e6, rider_lat_e6) * 11132u64) / 100_000u64
+    let dlon_m: u64 = (abs_diff_i32(driver_lon_e6, rider_lon_e6) * 7900u64) / 100_000u64
+    let dist_raw: u64 = isqrt_u64(dlat_m * dlat_m + dlon_m * dlon_m)
+    let dist_m: u64 = std.num.min(dist_raw, 0x00ff_ffffu64)
+
+    // Urban ETA: base 45s pickup overhead + dist_m / 9 m/s.
+    let eta_raw: u64 = 45u64 + dist_m / 9u64
+    let eta_s: u64 = std.num.min(eta_raw, 0x000f_ffffu64)
+
+    // Surge multiplier in bps: 10000 + 2500 * max(0, ratio - 1), capped at 35000 (3.50x).
+    let drivers: u64 = std.num.max(active_drivers.to_u64(), 1u64)
+    let riders: u64 = pending_riders.to_u64()
+    let surge_raw: u64 = if riders <= drivers {
+        10_000u64
+    } else {
+        let excess_bps: u64 = ((riders - drivers) * 2_500u64) / drivers
+        10_000u64 + excess_bps
+    }
+    let surge_bps: u64 = std.num.min(surge_raw, 35_000u64)
+
+    (dist_m << 40u64) | (eta_s << 20u64) | surge_bps
+}
+
+@export("b_score_dispatch")
+pub fn b_score_dispatch(
+    driver_lat_e6: i32,
+    driver_lon_e6: i32,
+    rider_lat_e6: i32,
+    rider_lon_e6: i32,
+    active_drivers: u32,
+    pending_riders: u32,
+) -> u64 {
+    score_dispatch(driver_lat_e6, driver_lon_e6, rider_lat_e6, rider_lon_e6, active_drivers, pending_riders)
+}
+
+/// ASCII lowercase helper (zero allocation, pure byte arithmetic).
+priv fn ascii_lower(b: u8) -> u8 {
+    if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }
+}
+
+/// Blueprint 08 (Google Autocomplete) zero-allocation prefix & fuzzy subsequence ranker.
+/// Input slice `buf` packs `[prefix_bytes | term_bytes]` where the first `prefix_len` bytes are
+/// the query prefix and the remaining bytes are the candidate catalog term.
+///
+/// Scoring tiers:
+///   - Exact case-insensitive match:           100_000 + base_weight * 10
+///   - Strict case-insensitive prefix match:    50_000 + base_weight * 10 - extra_chars
+///   - Ordered fuzzy subsequence match:         10_000 + base_weight * 5  - gap_penalty
+///   - No match:                                0
+pub fn score_prefix_rank(buf: [u8], prefix_len: u32, base_weight: u32) -> u64 {
+    let plen: u64 = prefix_len.to_u64()
+    if plen == 0u64 || plen >= buf.len() { return 0u64 }
+    let tlen: u64 = buf.len() - plen
+    let w: u64 = base_weight.to_u64()
+
+    // 1. Check strict prefix match (and exact match when lengths are equal).
+    if plen <= tlen {
+        let is_prefix: bool = true
+        let i: u64 = 0u64
+        while i < plen {
+            if ascii_lower(buf[i]) != ascii_lower(buf[plen + i]) {
+                is_prefix = false
+                break
+            }
+            i += 1u64
+        }
+        if is_prefix {
+            if plen == tlen {
+                return 100_000u64 + w * 10u64
+            }
+            let extra: u64 = std.num.min(tlen - plen, 10_000u64)
+            return 50_000u64 + w * 10u64 - extra
+        }
+    }
+
+    // 2. Ordered fuzzy subsequence fallback (e.g. "pgtr" -> "postgres-trigram").
+    let pi: u64 = 0u64
+    let ti: u64 = 0u64
+    let gaps: u64 = 0u64
+    while pi < plen && ti < tlen {
+        if ascii_lower(buf[pi]) == ascii_lower(buf[plen + ti]) {
+            pi += 1u64
+        } else if pi > 0u64 {
+            gaps += 1u64
+        }
+        ti += 1u64
+    }
+    if pi == plen {
+        let penalty: u64 = std.num.min(gaps * 50u64, 5_000u64)
+        return 10_000u64 + w * 5u64 - penalty
+    }
+    0u64
+}
+
+@export("b_score_prefix_rank")
+pub fn b_score_prefix_rank(buf: [u8], prefix_len: u32, base_weight: u32) -> u64 {
+    score_prefix_rank(buf, prefix_len, base_weight)
+}
+
+/// Keep-alive anchor for the cdylib wasm32 export set.
+@export("b_kernel_root")
+pub fn root(flag: u32) -> u32 {
+    if flag == 0x4d54_4331u32 {
+        let sample: [u8; 4] = [97u8, 97u8, 98u8, 99u8]
+        let _ = b_score_dispatch(0i32, 0i32, 0i32, 0i32, 1u32, 1u32)
+        let _ = b_score_prefix_rank(sample, 1u32, 1u32)
+    }
+    0x4d54_4331u32
+}

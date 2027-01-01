@@ -1,0 +1,41 @@
+namespace mtc_blood_kernel
+
+@budget(max_heap_allocs: 0)
+priv fn run_zero_alloc_dispatch() -> u64 {
+    // Berlin Alexanderplatz -> Brandenburg Gate (~2.2 km), 10 drivers vs 20 riders (1.25x surge).
+    score_dispatch(52_521_918i32, 13_413_215i32, 52_516_275i32, 13_377_704i32, 10u32, 20u32)
+}
+
+@budget(max_heap_allocs: 0)
+priv fn run_zero_alloc_prefix() -> (u64, u64, u64) {
+    // "go" vs "go" (exact), "go" vs "golang" (prefix), "glg" vs "golang" (subsequence)
+    let exact: [u8; 4] = [103u8, 111u8, 71u8, 79u8]
+    let pref: [u8; 8] = [103u8, 111u8, 103u8, 111u8, 108u8, 97u8, 110u8, 103u8]
+    let subseq: [u8; 9] = [103u8, 108u8, 103u8, 103u8, 111u8, 108u8, 97u8, 110u8, 103u8]
+    (
+        score_prefix_rank(exact, 2u32, 100u32),
+        score_prefix_rank(pref, 2u32, 100u32),
+        score_prefix_rank(subseq, 3u32, 100u32),
+    )
+}
+
+test "dispatch scorer unpacks distance, ETA, and surge with zero heap allocs" {
+    let packed: u64 = run_zero_alloc_dispatch()
+    let dist_m: u64 = (packed >> 40u64) & 0x00ff_ffffu64
+    let eta_s: u64 = (packed >> 20u64) & 0x000f_ffffu64
+    let surge_bps: u64 = packed & 0x000f_ffffu64
+    assert dist_m > 2000u64 && dist_m < 3500u64
+    assert eta_s == 45u64 + dist_m / 9u64
+    assert surge_bps == 12_500u64
+}
+
+test "prefix ranker orders exact > prefix > subsequence with zero heap allocs" {
+    let (exact, pref, subseq) = run_zero_alloc_prefix()
+    assert exact > pref && pref > subseq && subseq > 0u64
+    assert exact == 101_000u64
+    assert pref == 50_996u64
+}
+
+test "root keep-alive returns MTC1 magic tag" {
+    assert root(0x4d54_4331u32) == 0x4d54_4331u32
+}

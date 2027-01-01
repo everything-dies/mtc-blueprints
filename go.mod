@@ -16,6 +16,7 @@ require (
 	github.com/everything-dies/mtc-realtime v0.2.0
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/riverqueue/river v0.51.2
+	github.com/tetratelabs/wazero v1.12.0
 	go.opentelemetry.io/otel/metric v1.48.0
 	google.golang.org/protobuf v1.36.12
 )
@@ -133,7 +134,6 @@ require (
 	github.com/stretchr/testify v1.12.1 // indirect
 	github.com/testcontainers/testcontainers-go v0.45.0 // indirect
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.45.0 // indirect
-	github.com/tetratelabs/wazero v1.11.0 // indirect
 	github.com/thomaspoignant/go-feature-flag v1.59.1 // indirect
 	github.com/thomaspoignant/go-feature-flag/modules/core v0.8.2 // indirect
 	github.com/tidwall/gjson v1.20.0 // indirect
