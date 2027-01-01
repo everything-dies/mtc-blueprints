@@ -20,7 +20,7 @@ func Mount(runtime *factory.Runtime, service *factory.Service, services app.Serv
 		Permission: "read",
 		ReadOnly:   true,
 		Bind: func(input *Input, request *http.Request) error {
-			input.Prefix = factory.Text(request, "", "q")
+			input.Prefix = factory.Text(request, "", "prefix")
 			if number, err := factory.Number(request, "", "limit"); err != nil {
 				return err
 			} else {

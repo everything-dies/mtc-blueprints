@@ -79,7 +79,11 @@ func TestFileSync07DropboxMinIOPresignAndVerifyPG17(t *testing.T) {
 	}
 
 	// Step 2: Presign
-	resp2 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/files/"+out1.FileID+"/presign", "acme-token", `{"contentType": "application/octet-stream"}`)
+	resp2 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/files/"+out1.FileID+"/presign", "acme-token", `{"contentType": "application/octet-stream"}`)
+	if resp2.StatusCode != http.StatusOK {
+		_ = resp2.Body.Close()
+		t.Fatalf("presign status %d", resp2.StatusCode)
+	}
 	var out2 struct {
 		UploadURL string `json:"uploadUrl"`
 	}
@@ -102,7 +106,7 @@ func TestFileSync07DropboxMinIOPresignAndVerifyPG17(t *testing.T) {
 	_ = putResp.Body.Close()
 
 	// Step 4: Commit and wait
-	resp4 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/files/"+out1.FileID+"/commit", "acme-token", "")
+	resp4 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/files/"+out1.FileID+"/commit", "acme-token", `{}`)
 	if resp4.StatusCode != http.StatusAccepted {
 		_ = resp4.Body.Close()
 		t.Fatalf("expected 202 Accepted on commit, got %d", resp4.StatusCode)
@@ -138,7 +142,7 @@ func TestFileSync07DropboxMinIOPresignAndVerifyPG17(t *testing.T) {
 	_ = json.NewDecoder(tResp1.Body).Decode(&tOut1)
 	_ = tResp1.Body.Close()
 
-	tResp2 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/files/"+tOut1.FileID+"/presign", "acme-token", `{"contentType": "application/octet-stream"}`)
+	tResp2 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/files/"+tOut1.FileID+"/presign", "acme-token", `{"contentType": "application/octet-stream"}`)
 	var tOut2 struct {
 		UploadURL string `json:"uploadUrl"`
 	}
@@ -150,7 +154,7 @@ func TestFileSync07DropboxMinIOPresignAndVerifyPG17(t *testing.T) {
 	tPutResp, _ := http.DefaultClient.Do(tReq)
 	_ = tPutResp.Body.Close()
 
-	tResp4 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/files/"+tOut1.FileID+"/commit", "acme-token", "")
+	tResp4 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/files/"+tOut1.FileID+"/commit", "acme-token", `{}`)
 	if tResp4.StatusCode != http.StatusAccepted {
 		_ = tResp4.Body.Close()
 		t.Fatalf("expected 202 Accepted on tampered commit, got %d", tResp4.StatusCode)

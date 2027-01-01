@@ -10,7 +10,7 @@ import (
 )
 
 type Input struct {
-	ReservationID   string `json:"reservationId"`
+	ReservationID   string `json:"-" path:"reservationId"`
 	ExpectedVersion int64  `json:"expectedVersion"`
 }
 

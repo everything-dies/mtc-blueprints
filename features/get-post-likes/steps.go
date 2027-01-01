@@ -10,7 +10,7 @@ import (
 )
 
 type Input struct {
-	PostID string `json:"postId"`
+	PostID string `path:"postId"`
 }
 
 type Output struct {
@@ -27,6 +27,10 @@ func Validate(input Input) error {
 func Authorize(platform.Identity, Input) error { return nil }
 
 func Steps(ctx context.Context, env factory.Env, input Input) (Output, error) {
-	likes, err := tables.NewQueries(env.Tx).SumPostLikes(ctx, input.PostID)
-	return Output{Likes: likes}, err
+	var total int64
+	err := tables.PostLikeBuckets.Each(ctx, env.Tx, tables.PostLikeBuckets.C.PostID.Is(input.PostID), func(row tables.PostLikeBucket) bool {
+		total += row.Delta
+		return true
+	})
+	return Output{Likes: total}, err
 }

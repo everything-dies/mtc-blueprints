@@ -97,15 +97,27 @@ func TestPlayback03NetflixContinueWatchingPG17(t *testing.T) {
 
 	// Send out-of-order requests for profile-1, ep-42
 	// 1. newer timestamp first
-	resp := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/playback/ep-42/checkpoint", "acme-token", `{"profileId": "profile-1", "positionSec": 100, "updatedMs": 5000}`)
+	resp := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/playback/ep-42/checkpoint", "acme-token", `{"profileId": "profile-1", "positionSec": 100, "updatedMs": 5000}`)
+	if resp.StatusCode != http.StatusOK {
+		_ = resp.Body.Close()
+		t.Fatalf("checkpoint 1 status %d", resp.StatusCode)
+	}
 	_ = resp.Body.Close()
 
 	// 2. older timestamp second (should be ignored by coalescer AND database)
-	resp2 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/playback/ep-42/checkpoint", "acme-token", `{"profileId": "profile-1", "positionSec": 50, "updatedMs": 2000}`)
+	resp2 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/playback/ep-42/checkpoint", "acme-token", `{"profileId": "profile-1", "positionSec": 50, "updatedMs": 2000}`)
+	if resp2.StatusCode != http.StatusOK {
+		_ = resp2.Body.Close()
+		t.Fatalf("checkpoint 2 status %d", resp2.StatusCode)
+	}
 	_ = resp2.Body.Close()
 
 	// 3. newest timestamp
-	resp3 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/playback/ep-42/checkpoint", "acme-token", `{"profileId": "profile-1", "positionSec": 200, "updatedMs": 8000}`)
+	resp3 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/playback/ep-42/checkpoint", "acme-token", `{"profileId": "profile-1", "positionSec": 200, "updatedMs": 8000}`)
+	if resp3.StatusCode != http.StatusOK {
+		_ = resp3.Body.Close()
+		t.Fatalf("checkpoint 3 status %d", resp3.StatusCode)
+	}
 	_ = resp3.Body.Close()
 
 	// Drain via Close

@@ -102,19 +102,35 @@ func TestLocation06UberPostGISAndCoalescePG17(t *testing.T) {
 
 	// acme drivers
 	// Alexanderplatz (nearby)
-	resp := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/drivers/d-1/location", "acme-token", `{"lon": 13.4132, "lat": 52.5219}`)
+	resp := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/drivers/d-1/location", "acme-token", `{"lon": 13.4132, "lat": 52.5219}`)
+	if resp.StatusCode != http.StatusOK {
+		_ = resp.Body.Close()
+		t.Fatalf("driver d-1 status %d", resp.StatusCode)
+	}
 	_ = resp.Body.Close()
 
 	// Potsdamer Platz (nearby)
-	resp2 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/drivers/d-2/location", "acme-token", `{"lon": 13.3777, "lat": 52.5096}`)
+	resp2 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/drivers/d-2/location", "acme-token", `{"lon": 13.3777, "lat": 52.5096}`)
+	if resp2.StatusCode != http.StatusOK {
+		_ = resp2.Body.Close()
+		t.Fatalf("driver d-2 status %d", resp2.StatusCode)
+	}
 	_ = resp2.Body.Close()
 
 	// Munich (distant)
-	resp3 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/drivers/d-3/location", "acme-token", `{"lon": 11.5820, "lat": 48.1351}`)
+	resp3 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/drivers/d-3/location", "acme-token", `{"lon": 11.5820, "lat": 48.1351}`)
+	if resp3.StatusCode != http.StatusOK {
+		_ = resp3.Body.Close()
+		t.Fatalf("driver d-3 status %d", resp3.StatusCode)
+	}
 	_ = resp3.Body.Close()
 
 	// globex driver (Alexanderplatz)
-	resp4 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/drivers/d-4/location", "globex-token", `{"lon": 13.4132, "lat": 52.5219}`)
+	resp4 := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/globex/drivers/d-4/location", "globex-token", `{"lon": 13.4132, "lat": 52.5219}`)
+	if resp4.StatusCode != http.StatusOK {
+		_ = resp4.Body.Close()
+		t.Fatalf("driver d-4 status %d", resp4.StatusCode)
+	}
 	_ = resp4.Body.Close()
 
 	if closeErr := c.Close(t.Context()); closeErr != nil {

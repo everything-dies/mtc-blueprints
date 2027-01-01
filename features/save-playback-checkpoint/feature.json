@@ -1,6 +1,7 @@
 {
   "work": "ask",
-  "route": "POST /api/v1/playback/{mediaId}/checkpoint",
+  "route": "POST /api/v1/tenants/{tenant}/playback/{mediaId}/checkpoint",
+  "tenant": { "from": "path", "param": "tenant" },
   "permission": "write",
   "audit": false,
   "calls": {

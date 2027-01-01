@@ -85,12 +85,18 @@ func TestLikes01InstagramShardedPG17(t *testing.T) {
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			resp := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/posts/viral-post-1/likes", "acme-token", `{"delta": 1}`)
+			resp := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/acme/posts/viral-post-1/likes", "acme-token", `{"delta": 1}`)
+			if resp.StatusCode != http.StatusOK {
+				t.Errorf("acme record-like status %d", resp.StatusCode)
+			}
 			_ = resp.Body.Close()
 		}()
 		go func() {
 			defer wg.Done()
-			resp := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/posts/viral-post-1/likes", "globex-token", `{"delta": 1}`)
+			resp := doJSON(t, server.Client(), http.MethodPost, server.URL+"/api/v1/tenants/globex/posts/viral-post-1/likes", "globex-token", `{"delta": 1}`)
+			if resp.StatusCode != http.StatusOK {
+				t.Errorf("globex record-like status %d", resp.StatusCode)
+			}
 			_ = resp.Body.Close()
 		}()
 	}

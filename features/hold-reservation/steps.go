@@ -11,7 +11,7 @@ import (
 )
 
 type Input struct {
-	ListingID string `json:"listingId"`
+	ListingID string `json:"-" path:"listingId"`
 	GuestID   string `json:"guestId"`
 	CheckIn   string `json:"checkIn"`
 	CheckOut  string `json:"checkOut"`

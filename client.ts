@@ -286,8 +286,8 @@ export function createClient(options: ClientOptions) {
   }
 
   return {
-    async ackReadReceipt(params: { conversationId: string }, body: { conversationId: string; participantId: string; seq: number }, reqOptions?: RequestOptions): Promise<AckReadReceiptOutput> {
-      return (await request<AckReadReceiptOutput>("POST", `/api/v1/conversations/${encodeURIComponent(String(params.conversationId))}/receipts`, {
+    async ackReadReceipt(params: { conversationId: string; tenant: string }, body: { participantId: string; seq: number }, reqOptions?: RequestOptions): Promise<AckReadReceiptOutput> {
+      return (await request<AckReadReceiptOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/conversations/${encodeURIComponent(String(params.conversationId))}/receipts`, {
         body,
         bodyType: "json",
         responseMode: "json",
@@ -295,17 +295,15 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
-    async commitFileSync(params: { fileId: string }, body: { fileId: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
-      return (await request<TrackedStatus>("POST", `/api/v1/files/${encodeURIComponent(String(params.fileId))}/commit`, {
-        body,
-        bodyType: "json",
+    async commitFileSync(params: { fileId: string; tenant: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/commit`, {
         responseMode: "json",
         reqOptions,
       })).data;
     },
 
-    async commitFileSyncStatus(params: { fileId: string; operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
-      return (await request<TrackedStatus>("GET", `/api/v1/files/${encodeURIComponent(String(params.fileId))}/commit/${encodeURIComponent(String(params.operation))}`, {
+    async commitFileSyncStatus(params: { fileId: string; operation: string; tenant: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/commit/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       })).data;
@@ -327,7 +325,7 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
-    async confirmReservation(params: { reservationId: string }, body: { expectedVersion: number; reservationId: string }, reqOptions?: RequestOptions): Promise<ConfirmReservationOutput> {
+    async confirmReservation(params: { reservationId: string }, body: { expectedVersion: number }, reqOptions?: RequestOptions): Promise<ConfirmReservationOutput> {
       return (await request<ConfirmReservationOutput>("POST", `/api/v1/reservations/${encodeURIComponent(String(params.reservationId))}/confirm`, {
         body,
         bodyType: "json",
@@ -343,7 +341,7 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
-    async holdReservation(params: { listingId: string }, body: { checkIn: string; checkOut: string; guestId: string; listingId: string }, reqOptions?: RequestOptions): Promise<HoldReservationOutput> {
+    async holdReservation(params: { listingId: string }, body: { checkIn: string; checkOut: string; guestId: string }, reqOptions?: RequestOptions): Promise<HoldReservationOutput> {
       return (await request<HoldReservationOutput>("POST", `/api/v1/listings/${encodeURIComponent(String(params.listingId))}/reservations`, {
         body,
         bodyType: "json",
@@ -379,8 +377,8 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
-    async presignFileUpload(params: { fileId: string }, body: { contentType: string; fileId: string }, reqOptions?: RequestOptions): Promise<PresignFileUploadOutput> {
-      return (await request<PresignFileUploadOutput>("POST", `/api/v1/files/${encodeURIComponent(String(params.fileId))}/presign`, {
+    async presignFileUpload(params: { fileId: string; tenant: string }, body: { contentType: string }, reqOptions?: RequestOptions): Promise<PresignFileUploadOutput> {
+      return (await request<PresignFileUploadOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/presign`, {
         body,
         bodyType: "json",
         responseMode: "json",
@@ -388,7 +386,7 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
-    async publishVideoManifest(params: { videoId: string }, body: { manifestKey: string; renditionsJson: string; videoId: string }, reqOptions?: RequestOptions): Promise<PublishVideoManifestOutput> {
+    async publishVideoManifest(params: { videoId: string }, body: { manifestKey: string; renditionsJson: string }, reqOptions?: RequestOptions): Promise<PublishVideoManifestOutput> {
       return (await request<PublishVideoManifestOutput>("POST", `/api/v1/videos/${encodeURIComponent(String(params.videoId))}/publish`, {
         body,
         bodyType: "json",
@@ -397,8 +395,8 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
-    async recordLike(params: { postId: string }, body: { delta: number; postId: string }, reqOptions?: RequestOptions): Promise<RecordLikeOutput> {
-      return (await request<RecordLikeOutput>("POST", `/api/v1/posts/${encodeURIComponent(String(params.postId))}/likes`, {
+    async recordLike(params: { postId: string; tenant: string }, body: { delta: number }, reqOptions?: RequestOptions): Promise<RecordLikeOutput> {
+      return (await request<RecordLikeOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/posts/${encodeURIComponent(String(params.postId))}/likes`, {
         body,
         bodyType: "json",
         responseMode: "json",
@@ -406,8 +404,8 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
-    async savePlaybackCheckpoint(params: { mediaId: string }, body: { mediaId: string; positionSec: number; profileId: string }, reqOptions?: RequestOptions): Promise<SavePlaybackCheckpointOutput> {
-      return (await request<SavePlaybackCheckpointOutput>("POST", `/api/v1/playback/${encodeURIComponent(String(params.mediaId))}/checkpoint`, {
+    async savePlaybackCheckpoint(params: { mediaId: string; tenant: string }, body: { positionSec: number; profileId: string; updatedMs: number }, reqOptions?: RequestOptions): Promise<SavePlaybackCheckpointOutput> {
+      return (await request<SavePlaybackCheckpointOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/playback/${encodeURIComponent(String(params.mediaId))}/checkpoint`, {
         body,
         bodyType: "json",
         responseMode: "json",
@@ -415,19 +413,19 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
-    async suggestTerms(params?: { limit?: number; q?: string }, reqOptions?: RequestOptions): Promise<SuggestTermsOutput> {
+    async suggestTerms(params?: { limit?: number; prefix?: string }, reqOptions?: RequestOptions): Promise<SuggestTermsOutput> {
       return (await request<SuggestTermsOutput>("GET", "/api/v1/catalog/suggest", {
         query: {
           limit: params?.limit,
-          q: params?.q,
+          prefix: params?.prefix,
         },
         responseMode: "json",
         reqOptions,
       })).data;
     },
 
-    async updateDriverLocation(params: { driverId: string }, body: { driverId: string; lat: number; lon: number }, reqOptions?: RequestOptions): Promise<UpdateDriverLocationOutput> {
-      return (await request<UpdateDriverLocationOutput>("POST", `/api/v1/drivers/${encodeURIComponent(String(params.driverId))}/location`, {
+    async updateDriverLocation(params: { driverId: string; tenant: string }, body: { lat: number; lon: number }, reqOptions?: RequestOptions): Promise<UpdateDriverLocationOutput> {
+      return (await request<UpdateDriverLocationOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/drivers/${encodeURIComponent(String(params.driverId))}/location`, {
         body,
         bodyType: "json",
         responseMode: "json",
@@ -435,24 +433,22 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
     withMeta: {
-    async ackReadReceipt(params: { conversationId: string }, body: { conversationId: string; participantId: string; seq: number }, reqOptions?: RequestOptions): Promise<MTCResponse<AckReadReceiptOutput>> {
-      return request<AckReadReceiptOutput>("POST", `/api/v1/conversations/${encodeURIComponent(String(params.conversationId))}/receipts`, {
+    async ackReadReceipt(params: { conversationId: string; tenant: string }, body: { participantId: string; seq: number }, reqOptions?: RequestOptions): Promise<MTCResponse<AckReadReceiptOutput>> {
+      return request<AckReadReceiptOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/conversations/${encodeURIComponent(String(params.conversationId))}/receipts`, {
         body,
         bodyType: "json",
         responseMode: "json",
         reqOptions,
       });
     },
-    async commitFileSync(params: { fileId: string }, body: { fileId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
-      return request<TrackedStatus>("POST", `/api/v1/files/${encodeURIComponent(String(params.fileId))}/commit`, {
-        body,
-        bodyType: "json",
+    async commitFileSync(params: { fileId: string; tenant: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
+      return request<TrackedStatus>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/commit`, {
         responseMode: "json",
         reqOptions,
       });
     },
-    async commitFileSyncStatus(params: { fileId: string; operation: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
-      return request<TrackedStatus>("GET", `/api/v1/files/${encodeURIComponent(String(params.fileId))}/commit/${encodeURIComponent(String(params.operation))}`, {
+    async commitFileSyncStatus(params: { fileId: string; operation: string; tenant: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
+      return request<TrackedStatus>("GET", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/commit/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
@@ -471,7 +467,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-    async confirmReservation(params: { reservationId: string }, body: { expectedVersion: number; reservationId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ConfirmReservationOutput>> {
+    async confirmReservation(params: { reservationId: string }, body: { expectedVersion: number }, reqOptions?: RequestOptions): Promise<MTCResponse<ConfirmReservationOutput>> {
       return request<ConfirmReservationOutput>("POST", `/api/v1/reservations/${encodeURIComponent(String(params.reservationId))}/confirm`, {
         body,
         bodyType: "json",
@@ -485,7 +481,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-    async holdReservation(params: { listingId: string }, body: { checkIn: string; checkOut: string; guestId: string; listingId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<HoldReservationOutput>> {
+    async holdReservation(params: { listingId: string }, body: { checkIn: string; checkOut: string; guestId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<HoldReservationOutput>> {
       return request<HoldReservationOutput>("POST", `/api/v1/listings/${encodeURIComponent(String(params.listingId))}/reservations`, {
         body,
         bodyType: "json",
@@ -517,15 +513,15 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-    async presignFileUpload(params: { fileId: string }, body: { contentType: string; fileId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PresignFileUploadOutput>> {
-      return request<PresignFileUploadOutput>("POST", `/api/v1/files/${encodeURIComponent(String(params.fileId))}/presign`, {
+    async presignFileUpload(params: { fileId: string; tenant: string }, body: { contentType: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PresignFileUploadOutput>> {
+      return request<PresignFileUploadOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/presign`, {
         body,
         bodyType: "json",
         responseMode: "json",
         reqOptions,
       });
     },
-    async publishVideoManifest(params: { videoId: string }, body: { manifestKey: string; renditionsJson: string; videoId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PublishVideoManifestOutput>> {
+    async publishVideoManifest(params: { videoId: string }, body: { manifestKey: string; renditionsJson: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PublishVideoManifestOutput>> {
       return request<PublishVideoManifestOutput>("POST", `/api/v1/videos/${encodeURIComponent(String(params.videoId))}/publish`, {
         body,
         bodyType: "json",
@@ -533,34 +529,34 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-    async recordLike(params: { postId: string }, body: { delta: number; postId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RecordLikeOutput>> {
-      return request<RecordLikeOutput>("POST", `/api/v1/posts/${encodeURIComponent(String(params.postId))}/likes`, {
+    async recordLike(params: { postId: string; tenant: string }, body: { delta: number }, reqOptions?: RequestOptions): Promise<MTCResponse<RecordLikeOutput>> {
+      return request<RecordLikeOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/posts/${encodeURIComponent(String(params.postId))}/likes`, {
         body,
         bodyType: "json",
         responseMode: "json",
         reqOptions,
       });
     },
-    async savePlaybackCheckpoint(params: { mediaId: string }, body: { mediaId: string; positionSec: number; profileId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<SavePlaybackCheckpointOutput>> {
-      return request<SavePlaybackCheckpointOutput>("POST", `/api/v1/playback/${encodeURIComponent(String(params.mediaId))}/checkpoint`, {
+    async savePlaybackCheckpoint(params: { mediaId: string; tenant: string }, body: { positionSec: number; profileId: string; updatedMs: number }, reqOptions?: RequestOptions): Promise<MTCResponse<SavePlaybackCheckpointOutput>> {
+      return request<SavePlaybackCheckpointOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/playback/${encodeURIComponent(String(params.mediaId))}/checkpoint`, {
         body,
         bodyType: "json",
         responseMode: "json",
         reqOptions,
       });
     },
-    async suggestTerms(params?: { limit?: number; q?: string }, reqOptions?: RequestOptions): Promise<MTCResponse<SuggestTermsOutput>> {
+    async suggestTerms(params?: { limit?: number; prefix?: string }, reqOptions?: RequestOptions): Promise<MTCResponse<SuggestTermsOutput>> {
       return request<SuggestTermsOutput>("GET", "/api/v1/catalog/suggest", {
         query: {
           limit: params?.limit,
-          q: params?.q,
+          prefix: params?.prefix,
         },
         responseMode: "json",
         reqOptions,
       });
     },
-    async updateDriverLocation(params: { driverId: string }, body: { driverId: string; lat: number; lon: number }, reqOptions?: RequestOptions): Promise<MTCResponse<UpdateDriverLocationOutput>> {
-      return request<UpdateDriverLocationOutput>("POST", `/api/v1/drivers/${encodeURIComponent(String(params.driverId))}/location`, {
+    async updateDriverLocation(params: { driverId: string; tenant: string }, body: { lat: number; lon: number }, reqOptions?: RequestOptions): Promise<MTCResponse<UpdateDriverLocationOutput>> {
+      return request<UpdateDriverLocationOutput>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/drivers/${encodeURIComponent(String(params.driverId))}/location`, {
         body,
         bodyType: "json",
         responseMode: "json",

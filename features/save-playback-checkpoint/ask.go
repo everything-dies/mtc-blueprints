@@ -9,9 +9,11 @@ import (
 )
 
 type Input struct {
-	MediaID     string `json:"mediaId"`
+	Tenant      string `json:"-" path:"tenant"`
+	MediaID     string `json:"-" path:"mediaId"`
 	ProfileID   string `json:"profileId"`
 	PositionSec int64  `json:"positionSec"`
+	UpdatedMS   int64  `json:"updatedMs"`
 }
 
 type Output struct{}
@@ -29,8 +31,10 @@ func Ask(ctx context.Context, services app.Services, input Input) (Output, error
 	if services.PlaybackCoalescer == nil {
 		return Output{}, platform.ErrUnavailable
 	}
-	tenant, _ := platform.TenantFromContext(ctx)
-	updatedMS := services.Clock.Now().UnixMilli()
-	err := services.PlaybackCoalescer.SaveCheckpoint(ctx, tenant, input.ProfileID, input.MediaID, input.PositionSec, updatedMS)
+	updatedMS := input.UpdatedMS
+	if updatedMS <= 0 {
+		updatedMS = services.Clock.Now().UnixMilli()
+	}
+	err := services.PlaybackCoalescer.SaveCheckpoint(ctx, input.Tenant, input.ProfileID, input.MediaID, input.PositionSec, updatedMS)
 	return Output{}, err
 }

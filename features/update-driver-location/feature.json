@@ -1,6 +1,7 @@
 {
   "work": "ask",
-  "route": "POST /api/v1/drivers/{driverId}/location",
+  "route": "POST /api/v1/tenants/{tenant}/drivers/{driverId}/location",
+  "tenant": { "from": "path", "param": "tenant" },
   "permission": "write",
   "audit": false,
   "calls": {

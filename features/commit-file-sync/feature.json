@@ -1,6 +1,7 @@
 {
   "work": "process",
-  "route": "POST /api/v1/files/{fileId}/commit",
+  "route": "POST /api/v1/tenants/{tenant}/files/{fileId}/commit",
+  "tenant": { "from": "path", "param": "tenant" },
   "permission": "write",
   "audit": false,
   "capacity": {
@@ -8,7 +9,7 @@
     "workers": 2
   },
   "tracked": {
-    "route": "GET /api/v1/files/{fileId}/commit/{operation}",
+    "route": "GET /api/v1/tenants/{tenant}/files/{fileId}/commit/{operation}",
     "attempts": 2,
     "timeout": "1m",
     "retain": "168h"

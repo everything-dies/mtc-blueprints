@@ -9,7 +9,8 @@ import (
 )
 
 type Input struct {
-	FileID      string `json:"fileId"`
+	Tenant      string `json:"-" path:"tenant"`
+	FileID      string `json:"-" path:"fileId"`
 	ContentType string `json:"contentType"`
 }
 
@@ -32,9 +33,8 @@ func Ask(ctx context.Context, services app.Services, input Input) (Output, error
 		return Output{}, platform.ErrUnavailable
 	}
 
-	tenant, _ := platform.TenantFromContext(ctx)
 	objectKey := "files/" + input.FileID
-	url, err := services.BlobGateway.PresignUpload(ctx, tenant, objectKey, input.ContentType)
+	url, err := services.BlobGateway.PresignUpload(ctx, input.Tenant, objectKey, input.ContentType)
 	if err != nil {
 		return Output{}, err
 	}

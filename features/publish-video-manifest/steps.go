@@ -10,7 +10,7 @@ import (
 )
 
 type Input struct {
-	VideoID        string `json:"videoId"`
+	VideoID        string `json:"-" path:"videoId"`
 	ManifestKey    string `json:"manifestKey"`
 	RenditionsJSON string `json:"renditionsJson"`
 }

@@ -1,6 +1,7 @@
 {
   "work": "ask",
-  "route": "POST /api/v1/files/{fileId}/presign",
+  "route": "POST /api/v1/tenants/{tenant}/files/{fileId}/presign",
+  "tenant": { "from": "path", "param": "tenant" },
   "permission": "write",
   "audit": false,
   "calls": {

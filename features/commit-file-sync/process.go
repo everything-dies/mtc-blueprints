@@ -11,7 +11,8 @@ import (
 )
 
 type Input struct {
-	FileID string `json:"fileId"`
+	Tenant string `json:"-" path:"tenant"`
+	FileID string `json:"-" path:"fileId"`
 }
 
 type Prepared struct {
@@ -36,8 +37,7 @@ func Prepare(ctx context.Context, services app.Services, input Input) (Prepared,
 	}
 
 	objectKey := "files/" + input.FileID
-	tenant, _ := platform.TenantFromContext(ctx)
-	res, err := services.BlobGateway.VerifyObject(ctx, tenant, objectKey)
+	res, err := services.BlobGateway.VerifyObject(ctx, input.Tenant, objectKey)
 	if err != nil {
 		return Prepared{}, err
 	}

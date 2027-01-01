@@ -5,9 +5,8 @@ package blueprints.v1;
 import "google/protobuf/struct.proto";
 
 message AckReadReceiptBody {
-  string conversationId = 1 [json_name = "conversationId"];
-  string participantId = 2 [json_name = "participantId"];
-  int64 seq = 3 [json_name = "seq"];
+  string participantId = 1 [json_name = "participantId"];
+  int64 seq = 2 [json_name = "seq"];
 }
 
 message AckReadReceiptOutput {
@@ -15,20 +14,17 @@ message AckReadReceiptOutput {
 
 message AckReadReceiptRequest {
   string conversationId = 1 [json_name = "conversationId"];
-  blueprints.v1.AckReadReceiptBody body = 2 [json_name = "body"];
+  string tenant = 2 [json_name = "tenant"];
+  blueprints.v1.AckReadReceiptBody body = 3 [json_name = "body"];
 }
 
 message AckReadReceiptResponse {
   blueprints.v1.AckReadReceiptOutput data = 1 [json_name = "data"];
 }
 
-message CommitFileSyncBody {
-  string fileId = 1 [json_name = "fileId"];
-}
-
 message CommitFileSyncRequest {
   string fileId = 1 [json_name = "fileId"];
-  blueprints.v1.CommitFileSyncBody body = 2 [json_name = "body"];
+  string tenant = 2 [json_name = "tenant"];
 }
 
 message CommitFileSyncResponse {
@@ -39,6 +35,7 @@ message CommitFileSyncResponse {
 message CommitFileSyncStatusRequest {
   string fileId = 1 [json_name = "fileId"];
   string operation = 2 [json_name = "operation"];
+  string tenant = 3 [json_name = "tenant"];
 }
 
 message CommitFileSyncStatusResponse {
@@ -68,7 +65,6 @@ message CompletePromptStatusResponse {
 
 message ConfirmReservationBody {
   int64 expectedVersion = 1 [json_name = "expectedVersion"];
-  string reservationId = 2 [json_name = "reservationId"];
 }
 
 message ConfirmReservationOutput {
@@ -99,7 +95,6 @@ message HoldReservationBody {
   string checkIn = 1 [json_name = "checkIn"];
   string checkOut = 2 [json_name = "checkOut"];
   string guestId = 3 [json_name = "guestId"];
-  string listingId = 4 [json_name = "listingId"];
 }
 
 message HoldReservationOutput {
@@ -175,7 +170,6 @@ message InitFileSyncResponse {
 
 message PresignFileUploadBody {
   string contentType = 1 [json_name = "contentType"];
-  string fileId = 2 [json_name = "fileId"];
 }
 
 message PresignFileUploadOutput {
@@ -185,7 +179,8 @@ message PresignFileUploadOutput {
 
 message PresignFileUploadRequest {
   string fileId = 1 [json_name = "fileId"];
-  blueprints.v1.PresignFileUploadBody body = 2 [json_name = "body"];
+  string tenant = 2 [json_name = "tenant"];
+  blueprints.v1.PresignFileUploadBody body = 3 [json_name = "body"];
 }
 
 message PresignFileUploadResponse {
@@ -195,7 +190,6 @@ message PresignFileUploadResponse {
 message PublishVideoManifestBody {
   string manifestKey = 1 [json_name = "manifestKey"];
   string renditionsJson = 2 [json_name = "renditionsJson"];
-  string videoId = 3 [json_name = "videoId"];
 }
 
 message PublishVideoManifestOutput {
@@ -212,7 +206,6 @@ message PublishVideoManifestResponse {
 
 message RecordLikeBody {
   int64 delta = 1 [json_name = "delta"];
-  string postId = 2 [json_name = "postId"];
 }
 
 message RecordLikeOutput {
@@ -220,7 +213,8 @@ message RecordLikeOutput {
 
 message RecordLikeRequest {
   string postId = 1 [json_name = "postId"];
-  blueprints.v1.RecordLikeBody body = 2 [json_name = "body"];
+  string tenant = 2 [json_name = "tenant"];
+  blueprints.v1.RecordLikeBody body = 3 [json_name = "body"];
 }
 
 message RecordLikeResponse {
@@ -228,9 +222,9 @@ message RecordLikeResponse {
 }
 
 message SavePlaybackCheckpointBody {
-  string mediaId = 1 [json_name = "mediaId"];
-  int64 positionSec = 2 [json_name = "positionSec"];
-  string profileId = 3 [json_name = "profileId"];
+  int64 positionSec = 1 [json_name = "positionSec"];
+  string profileId = 2 [json_name = "profileId"];
+  int64 updatedMs = 3 [json_name = "updatedMs"];
 }
 
 message SavePlaybackCheckpointOutput {
@@ -238,7 +232,8 @@ message SavePlaybackCheckpointOutput {
 
 message SavePlaybackCheckpointRequest {
   string mediaId = 1 [json_name = "mediaId"];
-  blueprints.v1.SavePlaybackCheckpointBody body = 2 [json_name = "body"];
+  string tenant = 2 [json_name = "tenant"];
+  blueprints.v1.SavePlaybackCheckpointBody body = 3 [json_name = "body"];
 }
 
 message SavePlaybackCheckpointResponse {
@@ -251,7 +246,7 @@ message SuggestTermsOutput {
 
 message SuggestTermsRequest {
   int32 limit = 1 [json_name = "limit"];
-  string q = 2 [json_name = "q"];
+  string prefix = 2 [json_name = "prefix"];
 }
 
 message SuggestTermsResponse {
@@ -279,9 +274,8 @@ message TrackedStatusError {
 }
 
 message UpdateDriverLocationBody {
-  string driverId = 1 [json_name = "driverId"];
-  double lat = 2 [json_name = "lat"];
-  double lon = 3 [json_name = "lon"];
+  double lat = 1 [json_name = "lat"];
+  double lon = 2 [json_name = "lon"];
 }
 
 message UpdateDriverLocationOutput {
@@ -289,7 +283,8 @@ message UpdateDriverLocationOutput {
 
 message UpdateDriverLocationRequest {
   string driverId = 1 [json_name = "driverId"];
-  blueprints.v1.UpdateDriverLocationBody body = 2 [json_name = "body"];
+  string tenant = 2 [json_name = "tenant"];
+  blueprints.v1.UpdateDriverLocationBody body = 3 [json_name = "body"];
 }
 
 message UpdateDriverLocationResponse {
@@ -299,19 +294,19 @@ message UpdateDriverLocationResponse {
 service Service {
   rpc SuggestTerms (blueprints.v1.SuggestTermsRequest) returns (blueprints.v1.SuggestTermsResponse);
   rpc IndexCatalogTerm (blueprints.v1.IndexCatalogTermRequest) returns (blueprints.v1.IndexCatalogTermResponse);
-  rpc AckReadReceipt (blueprints.v1.AckReadReceiptRequest) returns (blueprints.v1.AckReadReceiptResponse);
-  rpc UpdateDriverLocation (blueprints.v1.UpdateDriverLocationRequest) returns (blueprints.v1.UpdateDriverLocationResponse);
   rpc InitFileSync (blueprints.v1.InitFileSyncRequest) returns (blueprints.v1.InitFileSyncResponse);
-  rpc CommitFileSync (blueprints.v1.CommitFileSyncRequest) returns (blueprints.v1.CommitFileSyncResponse);
-  rpc CommitFileSyncStatus (blueprints.v1.CommitFileSyncStatusRequest) returns (blueprints.v1.CommitFileSyncStatusResponse);
-  rpc PresignFileUpload (blueprints.v1.PresignFileUploadRequest) returns (blueprints.v1.PresignFileUploadResponse);
   rpc HoldReservation (blueprints.v1.HoldReservationRequest) returns (blueprints.v1.HoldReservationResponse);
-  rpc SavePlaybackCheckpoint (blueprints.v1.SavePlaybackCheckpointRequest) returns (blueprints.v1.SavePlaybackCheckpointResponse);
   rpc GetPostLikes (blueprints.v1.GetPostLikesRequest) returns (blueprints.v1.GetPostLikesResponse);
-  rpc RecordLike (blueprints.v1.RecordLikeRequest) returns (blueprints.v1.RecordLikeResponse);
   rpc CompletePrompt (blueprints.v1.CompletePromptRequest) returns (blueprints.v1.CompletePromptResponse);
   rpc CompletePromptStatus (blueprints.v1.CompletePromptStatusRequest) returns (blueprints.v1.CompletePromptStatusResponse);
   rpc ConfirmReservation (blueprints.v1.ConfirmReservationRequest) returns (blueprints.v1.ConfirmReservationResponse);
+  rpc AckReadReceipt (blueprints.v1.AckReadReceiptRequest) returns (blueprints.v1.AckReadReceiptResponse);
+  rpc UpdateDriverLocation (blueprints.v1.UpdateDriverLocationRequest) returns (blueprints.v1.UpdateDriverLocationResponse);
+  rpc CommitFileSync (blueprints.v1.CommitFileSyncRequest) returns (blueprints.v1.CommitFileSyncResponse);
+  rpc CommitFileSyncStatus (blueprints.v1.CommitFileSyncStatusRequest) returns (blueprints.v1.CommitFileSyncStatusResponse);
+  rpc PresignFileUpload (blueprints.v1.PresignFileUploadRequest) returns (blueprints.v1.PresignFileUploadResponse);
+  rpc SavePlaybackCheckpoint (blueprints.v1.SavePlaybackCheckpointRequest) returns (blueprints.v1.SavePlaybackCheckpointResponse);
+  rpc RecordLike (blueprints.v1.RecordLikeRequest) returns (blueprints.v1.RecordLikeResponse);
   rpc IngestVideo (blueprints.v1.IngestVideoRequest) returns (blueprints.v1.IngestVideoResponse);
   rpc PublishVideoManifest (blueprints.v1.PublishVideoManifestRequest) returns (blueprints.v1.PublishVideoManifestResponse);
 }

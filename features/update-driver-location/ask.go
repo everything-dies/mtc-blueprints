@@ -9,7 +9,8 @@ import (
 )
 
 type Input struct {
-	DriverID string  `json:"driverId"`
+	Tenant   string  `json:"-" path:"tenant"`
+	DriverID string  `json:"-" path:"driverId"`
 	Lon      float64 `json:"lon"`
 	Lat      float64 `json:"lat"`
 }
@@ -29,8 +30,7 @@ func Ask(ctx context.Context, services app.Services, input Input) (Output, error
 	if services.LocationCoalescer == nil {
 		return Output{}, platform.ErrUnavailable
 	}
-	tenant, _ := platform.TenantFromContext(ctx)
 	updatedMS := services.Clock.Now().UnixMilli()
-	err := services.LocationCoalescer.RecordLocation(ctx, tenant, input.DriverID, input.Lon, input.Lat, updatedMS)
+	err := services.LocationCoalescer.RecordLocation(ctx, input.Tenant, input.DriverID, input.Lon, input.Lat, updatedMS)
 	return Output{}, err
 }

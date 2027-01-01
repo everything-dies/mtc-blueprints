@@ -1,6 +1,7 @@
 {
   "work": "ask",
-  "route": "POST /api/v1/conversations/{conversationId}/receipts",
+  "route": "POST /api/v1/tenants/{tenant}/conversations/{conversationId}/receipts",
+  "tenant": { "from": "path", "param": "tenant" },
   "permission": "write",
   "audit": false,
   "calls": {

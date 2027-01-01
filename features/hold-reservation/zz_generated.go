@@ -4,6 +4,7 @@ package holdreservation
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -18,8 +19,12 @@ func Mount(runtime *factory.Runtime, service *factory.Service, services app.Serv
 		Roles:      nil,
 		Status:     201,
 		Permission: "write",
-		Validate:   Validate,
-		Authorize:  func(caller platform.Identity, _ struct{}, input Input) error { return Authorize(caller, input) },
+		Bind: func(input *Input, request *http.Request) error {
+			input.ListingID = factory.Text(request, "listingId", "")
+			return nil
+		},
+		Validate:  Validate,
+		Authorize: func(caller platform.Identity, _ struct{}, input Input) error { return Authorize(caller, input) },
 		Steps: func(ctx context.Context, env factory.Env, _ struct{}, input Input) (Output, error) {
 			return Steps(ctx, env, input)
 		},

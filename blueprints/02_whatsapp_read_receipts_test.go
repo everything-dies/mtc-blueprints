@@ -159,7 +159,11 @@ func TestReceipts02WhatsAppCrossReplicaPG17(t *testing.T) {
 
 	seqs := []int64{5, 12, 7, 20, 14}
 	for _, s := range seqs {
-		resp := doJSON(t, serverA.Client(), http.MethodPost, serverA.URL+"/api/v1/conversations/room-1/receipts", "acme-token", fmt.Sprintf(`{"participantId": "p-1", "seq": %d}`, s))
+		resp := doJSON(t, serverA.Client(), http.MethodPost, serverA.URL+"/api/v1/tenants/acme/conversations/room-1/receipts", "acme-token", fmt.Sprintf(`{"participantId": "p-1", "seq": %d}`, s))
+		if resp.StatusCode != http.StatusOK {
+			_ = resp.Body.Close()
+			t.Fatalf("ack-read-receipt status %d", resp.StatusCode)
+		}
 		_ = resp.Body.Close()
 	}
 

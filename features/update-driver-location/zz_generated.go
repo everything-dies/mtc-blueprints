@@ -4,6 +4,7 @@ package updatedriverlocation
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -20,12 +21,18 @@ func Mount(runtime *factory.Runtime, service *factory.Service, services app.Serv
 	services = services.WithTransient(nil)
 	return factory.Ask(runtime, service, factory.AskEndpoint[Input, Output]{
 		Name:       "update-driver-location",
-		Route:      "POST /api/v1/drivers/{driverId}/location",
+		Route:      "POST /api/v1/tenants/{tenant}/drivers/{driverId}/location",
 		Roles:      nil,
+		Tenant:     factory.TenantSource{From: "path", Param: "tenant"},
 		Permission: "write",
-		Validate:   Validate,
-		Authorize:  func(caller platform.Identity, input Input) error { return Authorize(caller, input) },
-		Ask:        func(ctx context.Context, input Input) (Output, error) { return Ask(ctx, services, input) },
+		Bind: func(input *Input, request *http.Request) error {
+			input.Tenant = factory.Text(request, "tenant", "")
+			input.DriverID = factory.Text(request, "driverId", "")
+			return nil
+		},
+		Validate:  Validate,
+		Authorize: func(caller platform.Identity, input Input) error { return Authorize(caller, input) },
+		Ask:       func(ctx context.Context, input Input) (Output, error) { return Ask(ctx, services, input) },
 	})
 }
 

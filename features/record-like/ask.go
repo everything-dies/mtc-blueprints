@@ -9,7 +9,8 @@ import (
 )
 
 type Input struct {
-	PostID string `json:"postId"`
+	Tenant string `json:"-" path:"tenant"`
+	PostID string `json:"-" path:"postId"`
 	Delta  int64  `json:"delta"`
 }
 
@@ -28,7 +29,6 @@ func Ask(ctx context.Context, services app.Services, input Input) (Output, error
 	if services.LikeCoalescer == nil {
 		return Output{}, platform.ErrUnavailable
 	}
-	tenant, _ := platform.TenantFromContext(ctx)
-	err := services.LikeCoalescer.RecordLike(ctx, tenant, input.PostID, input.Delta)
+	err := services.LikeCoalescer.RecordLike(ctx, input.Tenant, input.PostID, input.Delta)
 	return Output{}, err
 }

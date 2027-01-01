@@ -1,6 +1,7 @@
 {
   "work": "ask",
-  "route": "POST /api/v1/posts/{postId}/likes",
+  "route": "POST /api/v1/tenants/{tenant}/posts/{postId}/likes",
+  "tenant": { "from": "path", "param": "tenant" },
   "permission": "write",
   "audit": false,
   "calls": {

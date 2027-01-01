@@ -2,7 +2,7 @@
   "v": 1,
   "service": "github.com/everything-dies/mtc-blueprints",
   "repoUrl": "https://github.com/everything-dies/mtc-blueprints/blob/main",
-  "fingerprint": "1fd51b11f2db",
+  "fingerprint": "b60c04239c41",
   "audit": {
     "trustedBase": [
       {
@@ -104,8 +104,8 @@
         "id"
       ],
       "guarded": null,
-      "heat": 3,
-      "readers": 0,
+      "heat": 4,
+      "readers": 1,
       "writers": 1,
       "hazards": {
         "serializable": 0,
@@ -119,7 +119,7 @@
         "upsert": 0
       },
       "cyclicFK": false,
-      "fingerprint": "a8c5ea466786",
+      "fingerprint": "57991cb04004",
       "columns": [
         {
           "name": "tenant",
@@ -516,8 +516,8 @@
         "id"
       ],
       "guarded": null,
-      "heat": 0,
-      "readers": 0,
+      "heat": 1,
+      "readers": 1,
       "writers": 0,
       "hazards": {
         "serializable": 0,
@@ -531,7 +531,7 @@
         "upsert": 0
       },
       "cyclicFK": false,
-      "fingerprint": "fe69f15d7554",
+      "fingerprint": "35f7681cb84f",
       "columns": [
         {
           "name": "tenant",
@@ -1197,7 +1197,7 @@
     {
       "id": "f:ack-read-receipt",
       "name": "ack-read-receipt",
-      "domain": "conversations",
+      "domain": "tenants",
       "kind": "http",
       "work": "ask",
       "scope": "tenant",
@@ -1217,11 +1217,11 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/ack-read-receipt/contracts.go",
-      "fingerprint": "a92290a55a15",
+      "fingerprint": "b1dbfad51725",
       "endpoints": [
         {
           "method": "POST",
-          "path": "/api/v1/conversations/{conversationId}/receipts",
+          "path": "/api/v1/tenants/{tenant}/conversations/{conversationId}/receipts",
           "role": "",
           "status": 200,
           "params": [
@@ -1232,14 +1232,19 @@
               "schema": {
                 "type": "string"
               }
+            },
+            {
+              "in": "path",
+              "name": "tenant",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
             }
           ],
           "reqMedia": "application/json",
           "req": {
             "properties": {
-              "conversationId": {
-                "type": "string"
-              },
               "participantId": {
                 "type": "string"
               },
@@ -1249,7 +1254,6 @@
               }
             },
             "required": [
-              "conversationId",
               "participantId",
               "seq"
             ],
@@ -1297,11 +1301,11 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/commit-file-sync/contracts.go",
-      "fingerprint": "89edd32e7071",
+      "fingerprint": "7e69d3d772ab",
       "endpoints": [
         {
           "method": "POST",
-          "path": "/api/v1/files/{fileId}/commit",
+          "path": "/api/v1/tenants/{tenant}/files/{fileId}/commit",
           "role": "",
           "status": 202,
           "params": [
@@ -1312,20 +1316,18 @@
               "schema": {
                 "type": "string"
               }
-            }
-          ],
-          "reqMedia": "application/json",
-          "req": {
-            "properties": {
-              "fileId": {
+            },
+            {
+              "in": "path",
+              "name": "tenant",
+              "required": true,
+              "schema": {
                 "type": "string"
               }
-            },
-            "required": [
-              "fileId"
-            ],
-            "type": "object"
-          },
+            }
+          ],
+          "reqMedia": "",
+          "req": null,
           "respMedia": "application/json",
           "res": {
             "$ref": "#/components/schemas/TrackedStatus"
@@ -1343,7 +1345,7 @@
         },
         {
           "method": "GET",
-          "path": "/api/v1/files/{fileId}/commit/{operation}",
+          "path": "/api/v1/tenants/{tenant}/files/{fileId}/commit/{operation}",
           "role": "tracked-status",
           "status": 200,
           "params": [
@@ -1358,6 +1360,14 @@
             {
               "in": "path",
               "name": "operation",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "tenant",
               "required": true,
               "schema": {
                 "type": "string"
@@ -1484,7 +1494,7 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/confirm-reservation/contracts.go",
-      "fingerprint": "ac677e502073",
+      "fingerprint": "9cf459e828da",
       "endpoints": [
         {
           "method": "POST",
@@ -1507,14 +1517,10 @@
               "expectedVersion": {
                 "format": "int64",
                 "type": "integer"
-              },
-              "reservationId": {
-                "type": "string"
               }
             },
             "required": [
-              "expectedVersion",
-              "reservationId"
+              "expectedVersion"
             ],
             "type": "object"
           },
@@ -1538,7 +1544,7 @@
     {
       "id": "f:get-post-likes",
       "name": "get-post-likes",
-      "domain": "posts",
+      "domain": "post",
       "kind": "http",
       "work": "steps",
       "scope": "tenant",
@@ -1556,7 +1562,7 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/get-post-likes/contracts.go",
-      "fingerprint": "f05c25f0172b",
+      "fingerprint": "5301bdd0883d",
       "endpoints": [
         {
           "method": "GET",
@@ -1613,7 +1619,7 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/hold-reservation/contracts.go",
-      "fingerprint": "7f22f01f8cd0",
+      "fingerprint": "711497ac8872",
       "endpoints": [
         {
           "method": "POST",
@@ -1641,16 +1647,12 @@
               },
               "guestId": {
                 "type": "string"
-              },
-              "listingId": {
-                "type": "string"
               }
             },
             "required": [
               "checkIn",
               "checkOut",
-              "guestId",
-              "listingId"
+              "guestId"
             ],
             "type": "object"
           },
@@ -1865,7 +1867,7 @@
     {
       "id": "f:presign-file-upload",
       "name": "presign-file-upload",
-      "domain": "files",
+      "domain": "tenants",
       "kind": "http",
       "work": "ask",
       "scope": "tenant",
@@ -1885,17 +1887,25 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/presign-file-upload/contracts.go",
-      "fingerprint": "20f89f7200fe",
+      "fingerprint": "c2ac9c4cf787",
       "endpoints": [
         {
           "method": "POST",
-          "path": "/api/v1/files/{fileId}/presign",
+          "path": "/api/v1/tenants/{tenant}/files/{fileId}/presign",
           "role": "",
           "status": 200,
           "params": [
             {
               "in": "path",
               "name": "fileId",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "tenant",
               "required": true,
               "schema": {
                 "type": "string"
@@ -1907,14 +1917,10 @@
             "properties": {
               "contentType": {
                 "type": "string"
-              },
-              "fileId": {
-                "type": "string"
               }
             },
             "required": [
-              "contentType",
-              "fileId"
+              "contentType"
             ],
             "type": "object"
           },
@@ -1956,7 +1962,7 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/publish-video-manifest/contracts.go",
-      "fingerprint": "60b376ca7d07",
+      "fingerprint": "4ada716093fe",
       "endpoints": [
         {
           "method": "POST",
@@ -1981,15 +1987,11 @@
               },
               "renditionsJson": {
                 "type": "string"
-              },
-              "videoId": {
-                "type": "string"
               }
             },
             "required": [
               "manifestKey",
-              "renditionsJson",
-              "videoId"
+              "renditionsJson"
             ],
             "type": "object"
           },
@@ -2013,7 +2015,7 @@
     {
       "id": "f:record-like",
       "name": "record-like",
-      "domain": "posts",
+      "domain": "tenants",
       "kind": "http",
       "work": "ask",
       "scope": "tenant",
@@ -2033,17 +2035,25 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/record-like/contracts.go",
-      "fingerprint": "201c192e1b86",
+      "fingerprint": "dba7887d8f8d",
       "endpoints": [
         {
           "method": "POST",
-          "path": "/api/v1/posts/{postId}/likes",
+          "path": "/api/v1/tenants/{tenant}/posts/{postId}/likes",
           "role": "",
           "status": 200,
           "params": [
             {
               "in": "path",
               "name": "postId",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "tenant",
               "required": true,
               "schema": {
                 "type": "string"
@@ -2056,14 +2066,10 @@
               "delta": {
                 "format": "int64",
                 "type": "integer"
-              },
-              "postId": {
-                "type": "string"
               }
             },
             "required": [
-              "delta",
-              "postId"
+              "delta"
             ],
             "type": "object"
           },
@@ -2087,7 +2093,7 @@
     {
       "id": "f:save-playback-checkpoint",
       "name": "save-playback-checkpoint",
-      "domain": "playback",
+      "domain": "tenants",
       "kind": "http",
       "work": "ask",
       "scope": "tenant",
@@ -2107,11 +2113,11 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/save-playback-checkpoint/contracts.go",
-      "fingerprint": "baa87a344491",
+      "fingerprint": "cb5eea8da296",
       "endpoints": [
         {
           "method": "POST",
-          "path": "/api/v1/playback/{mediaId}/checkpoint",
+          "path": "/api/v1/tenants/{tenant}/playback/{mediaId}/checkpoint",
           "role": "",
           "status": 200,
           "params": [
@@ -2122,26 +2128,35 @@
               "schema": {
                 "type": "string"
               }
+            },
+            {
+              "in": "path",
+              "name": "tenant",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
             }
           ],
           "reqMedia": "application/json",
           "req": {
             "properties": {
-              "mediaId": {
-                "type": "string"
-              },
               "positionSec": {
                 "format": "int64",
                 "type": "integer"
               },
               "profileId": {
                 "type": "string"
+              },
+              "updatedMs": {
+                "format": "int64",
+                "type": "integer"
               }
             },
             "required": [
-              "mediaId",
               "positionSec",
-              "profileId"
+              "profileId",
+              "updatedMs"
             ],
             "type": "object"
           },
@@ -2183,7 +2198,7 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/suggest-terms/contracts.go",
-      "fingerprint": "fb6ba35f4baa",
+      "fingerprint": "1272fd69e830",
       "endpoints": [
         {
           "method": "GET",
@@ -2202,7 +2217,7 @@
             },
             {
               "in": "query",
-              "name": "q",
+              "name": "prefix",
               "required": false,
               "schema": {
                 "type": "string"
@@ -2231,7 +2246,7 @@
     {
       "id": "f:update-driver-location",
       "name": "update-driver-location",
-      "domain": "drivers",
+      "domain": "tenants",
       "kind": "http",
       "work": "ask",
       "scope": "tenant",
@@ -2251,11 +2266,11 @@
       "auditAction": "",
       "authorizeNoop": true,
       "file": "features/update-driver-location/contracts.go",
-      "fingerprint": "907f335151c2",
+      "fingerprint": "14bf392cadd1",
       "endpoints": [
         {
           "method": "POST",
-          "path": "/api/v1/drivers/{driverId}/location",
+          "path": "/api/v1/tenants/{tenant}/drivers/{driverId}/location",
           "role": "",
           "status": 200,
           "params": [
@@ -2266,14 +2281,19 @@
               "schema": {
                 "type": "string"
               }
+            },
+            {
+              "in": "path",
+              "name": "tenant",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
             }
           ],
           "reqMedia": "application/json",
           "req": {
             "properties": {
-              "driverId": {
-                "type": "string"
-              },
               "lat": {
                 "type": "number"
               },
@@ -2282,7 +2302,6 @@
               }
             },
             "required": [
-              "driverId",
               "lat",
               "lon"
             ],
@@ -2460,6 +2479,17 @@
       "fingerprint": "c11dfa200295"
     },
     {
+      "from": "f:get-post-likes",
+      "to": "t:post_like_buckets",
+      "kind": "table",
+      "ops": [
+        "read"
+      ],
+      "via": null,
+      "file": "features/get-post-likes/contracts.go",
+      "fingerprint": "c4cb653c52b0"
+    },
+    {
       "from": "f:hold-reservation",
       "to": "t:reservations",
       "kind": "table",
@@ -2514,6 +2544,17 @@
       "via": null,
       "file": "features/publish-video-manifest/contracts.go",
       "fingerprint": "6a3abb1bfe52"
+    },
+    {
+      "from": "f:suggest-terms",
+      "to": "t:catalog_terms",
+      "kind": "table",
+      "ops": [
+        "read"
+      ],
+      "via": null,
+      "file": "features/suggest-terms/contracts.go",
+      "fingerprint": "b10cbbd74eb1"
     }
   ],
   "sinks": [
@@ -2605,28 +2646,10 @@
     {
       "severity": "INFO",
       "code": "ORPHAN_TABLE",
-      "title": "Schema table post_like_buckets has no static feature references",
-      "detail": "Defined in SQL migrations without direct or lib-transitive table handle calls.",
-      "targets": [
-        "t:post_like_buckets"
-      ]
-    },
-    {
-      "severity": "INFO",
-      "code": "ORPHAN_TABLE",
       "title": "Schema table tenants has no static feature references",
       "detail": "Defined in SQL migrations without direct or lib-transitive table handle calls.",
       "targets": [
         "t:tenants"
-      ]
-    },
-    {
-      "severity": "INFO",
-      "code": "WRITE_ONLY_TABLE",
-      "title": "Table catalog_terms has 1 writer(s) and 0 static readers",
-      "detail": "Verify whether reads occur through custom SQL views or external analytics.",
-      "targets": [
-        "t:catalog_terms"
       ]
     },
     {
