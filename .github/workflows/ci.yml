@@ -90,5 +90,7 @@ jobs:
           go run ./cmd/gen-blood -check
       - name: Run full live 9-blueprint verification suite (PG 17 + PostGIS + MinIO + Meilisearch + FFmpeg)
         run: ./verify.sh
+      - name: Run reproducible throughput & tail-latency benchmarks (PG 17 + gRPC + Blood wasm32 + mtc core)
+        run: go test -run=^$ -bench="Benchmark0[1234]" -benchmem -benchtime=500ms ./blueprints/...
       - name: Run strict golangci-lint and staticcheck
         run: ./lint.sh
