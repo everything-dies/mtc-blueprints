@@ -1,0 +1,16 @@
+.github/workflows/ci.yml
+  h_c82b19fdcb9818 48,51-53,55-58,60-61
+docker-compose.yml
+  h_c82b19fdcb9818 14-16,18-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "dfb526a7e0ce3fc8521ccfe671a9e45aea421ac8",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
