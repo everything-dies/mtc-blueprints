@@ -1,0 +1,14 @@
+blueprints/harness_test.go
+  h_c82b19fdcb9818 54-61,64-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "26a87e3c65bd560257cfefeaf1598d095b79a3aa",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
