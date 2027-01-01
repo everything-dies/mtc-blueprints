@@ -186,11 +186,14 @@ func TestReceipts02WhatsAppCrossReplicaPG17(t *testing.T) {
 	for i := 0; i < len(seqs); i++ {
 		select {
 		case evt := <-eventCh:
-			var out struct {
-				Seq int64 `json:"seq"`
+			var envelope struct {
+				Seq  int64 `json:"seq"`
+				Data struct {
+					Seq int64 `json:"seq"`
+				} `json:"data"`
 			}
-			_ = json.Unmarshal([]byte(evt), &out)
-			if out.Seq == 20 {
+			_ = json.Unmarshal([]byte(evt), &envelope)
+			if envelope.Seq == 20 || envelope.Data.Seq == 20 {
 				found20 = true
 			}
 		case <-time.After(2 * time.Second):
