@@ -1,0 +1,14 @@
+blueprints/02_whatsapp_read_receipts_test.go
+  h_c82b19fdcb9818 189-193,195-196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8d046f282d2ab7cbe921e53ac1bb842540bd52a8",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
