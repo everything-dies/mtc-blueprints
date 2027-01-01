@@ -23,7 +23,8 @@ One consistent design from 1 to 1,000 to 1,000,000. These blueprints prove how f
 | [06. Uber Live Location](./blueprints/06-uber-live-location) | Split-plane `mtc-coalesce` Latest + `mtc-realtime`, durable checkpoints | PostGIS 3.5 (`ST_DWithin`) | `go test -race -run TestLocation` | PostGIS spatial index update rates |
 | [07. Dropbox File Sync](./blueprints/07-dropbox-file-sync) | `mtc-blob` presigned URLs (0 bytes via Go), flow SHA-256 chunk manifest | MinIO/S3 | `go test -race -run TestFileSync` | PG metadata throughput; S3 bandwidth |
 | [08. Google Autocomplete](./blueprints/08-google-autocomplete) | TLA+-verified outbox syncing, PG 17 pg_trgm GIN index | Meilisearch | `go test -race -run TestAutocomplete` | Meilisearch indexing latency bounds |
-| [09. YouTube ABR](./blueprints/09-youtube-abr) | `mtc-blob`, outbox-dispatched durable state machine flow | FFmpeg (HLS master.m3u8), MinIO | `go test -race -run TestTranscode` | FFmpeg transcoding worker capacity |
+| [09. YouTube ABR](./blueprints/09-youtube-abr) | `mtc-blob`, outbox-dispatched durable state machine flow | FFmpeg (HLS master.m3u8), RustFS S3 | `go test -race -run TestTranscode` | FFmpeg transcoding worker capacity |
+| [Bonus: Polyglot Rust (`tonic`) gRPC Bridge](./polyglot/rust-grpc) | `mtc-grpc@v0.1.0` zero-drift `service.proto` over HTTP/2 | Rust `tonic` client (0 CGo) | `go test -race -run TestPolyglot10` | Clean out-of-process RPC seam for Rust/C++/Python sidecars |
 
 ## Quickstart
 

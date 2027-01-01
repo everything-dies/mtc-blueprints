@@ -11,11 +11,13 @@ tool (
 require (
 	github.com/everything-dies/mechanization-takes-command v0.18.0
 	github.com/everything-dies/mtc-coalesce v0.2.0
+	github.com/everything-dies/mtc-grpc v0.1.0
 	github.com/everything-dies/mtc-guard v0.1.1
 	github.com/everything-dies/mtc-realtime v0.2.0
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/riverqueue/river v0.51.2
 	go.opentelemetry.io/otel/metric v1.48.0
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
@@ -50,7 +52,6 @@ require (
 	github.com/docker/go-units v0.5.0 // indirect
 	github.com/dunglas/httpsfv v1.1.2 // indirect
 	github.com/ebitengine/purego v0.10.1 // indirect
-	github.com/everything-dies/mtc-grpc v0.1.0 // indirect
 	github.com/failsafe-go/failsafe-go v0.9.8 // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/fatih/structtag v1.2.0 // indirect
@@ -175,7 +176,6 @@ require (
 	google.golang.org/genproto/googleapis/api v0.0.0-20261110000943-09e21b237f2c // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261110000943-09e21b237f2c // indirect
 	google.golang.org/grpc v1.86.0 // indirect
-	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
