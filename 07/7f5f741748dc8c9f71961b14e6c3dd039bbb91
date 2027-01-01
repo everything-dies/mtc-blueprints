@@ -1,0 +1,31 @@
+blueprints/01_instagram_likes_test.go
+  s_2e1e73c861ea94::t_c3204bfd3abe2e 1-123
+blueprints/03_netflix_continue_watching_test.go
+  s_2e1e73c861ea94::t_c5a821a02a9dcd 1-137
+blueprints/04_airbnb_reservations_test.go
+  s_2e1e73c861ea94::t_901a3e50cddf0a 1-128
+blueprints/06_uber_live_location_test.go
+  s_2e1e73c861ea94::t_938d4919dadf9e 1-175
+blueprints/07_dropbox_file_sync_test.go
+  s_2e1e73c861ea94::t_8dae812520cad7 1-166
+blueprints/08_google_autocomplete_test.go
+  s_2e1e73c861ea94::t_583ef29855a024 1-112
+blueprints/09_youtube_abr_test.go
+  s_2e1e73c861ea94::t_5ab6eafd6bbf7c 1-217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "077f5f741748dc8c9f71961b14e6c3dd039bbb91",
+  "prompts": {},
+  "sessions": {
+    "s_2e1e73c861ea94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b10f64ec-3cc5-4146-a999-e273fdf29e66",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
