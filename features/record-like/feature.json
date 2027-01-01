@@ -1,0 +1,11 @@
+{
+  "work": "ask",
+  "route": "POST /api/v1/posts/{postId}/likes",
+  "permission": "write",
+  "audit": false,
+  "calls": {
+    "like-coalescer": {
+      "attempts": 1
+    }
+  }
+}

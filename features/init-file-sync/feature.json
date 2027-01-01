@@ -1,0 +1,6 @@
+{
+  "route": "POST /api/v1/files/sync",
+  "permission": "write",
+  "audit": false,
+  "status": 201
+}

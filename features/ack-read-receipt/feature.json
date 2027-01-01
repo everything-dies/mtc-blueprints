@@ -1,0 +1,11 @@
+{
+  "work": "ask",
+  "route": "POST /api/v1/conversations/{conversationId}/receipts",
+  "permission": "write",
+  "audit": false,
+  "calls": {
+    "receipt-coalescer": {
+      "attempts": 1
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "route": "POST /api/v1/catalog/terms",
+  "permission": "write",
+  "audit": false,
+  "status": 201,
+  "publish": {
+    "catalog.term.indexed": ["search-indexer"]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "route": "POST /api/v1/reservations/{reservationId}/confirm",
+  "permission": "write",
+  "audit": false
+}

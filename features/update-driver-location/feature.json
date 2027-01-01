@@ -1,0 +1,11 @@
+{
+  "work": "ask",
+  "route": "POST /api/v1/drivers/{driverId}/location",
+  "permission": "write",
+  "audit": false,
+  "calls": {
+    "location-coalescer": {
+      "attempts": 1
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "route": "POST /api/v1/videos/{videoId}/publish",
+  "permission": "write",
+  "audit": false
+}

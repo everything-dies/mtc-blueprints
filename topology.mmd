@@ -1,0 +1,12 @@
+flowchart LR
+  feat_ack_read_receipt["ack-read-receipt (http)"] --> svc_receipt_coalescer[["service: receipt-coalescer"]]
+  feat_commit_file_sync["commit-file-sync (http)"] --> svc_blob_gateway[["service: blob-gateway"]]
+  feat_complete_prompt["complete-prompt (http)"] --> svc_llm_gateway[["service: llm-gateway"]]
+  feat_index_catalog_term["index-catalog-term (http)"] --> topic_catalog_term_indexed(("topic: catalog.term.indexed"))
+  topic_catalog_term_indexed --> sink_search_indexer{{"sink: search-indexer"}}
+  feat_ingest_video["ingest-video (http)"] --> topic_video_uploaded(("topic: video.uploaded"))
+  topic_video_uploaded --> sink_transcode_worker{{"sink: transcode-worker"}}
+  feat_presign_file_upload["presign-file-upload (http)"] --> svc_blob_gateway[["service: blob-gateway"]]
+  feat_record_like["record-like (http)"] --> svc_like_coalescer[["service: like-coalescer"]]
+  feat_save_playback_checkpoint["save-playback-checkpoint (http)"] --> svc_playback_coalescer[["service: playback-coalescer"]]
+  feat_update_driver_location["update-driver-location (http)"] --> svc_location_coalescer[["service: location-coalescer"]]

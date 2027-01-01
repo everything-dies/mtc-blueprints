@@ -1,0 +1,11 @@
+{
+  "work": "ask",
+  "route": "POST /api/v1/files/{fileId}/presign",
+  "permission": "write",
+  "audit": false,
+  "calls": {
+    "blob-gateway": {
+      "attempts": 1
+    }
+  }
+}

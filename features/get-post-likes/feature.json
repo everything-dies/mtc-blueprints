@@ -1,0 +1,4 @@
+{
+  "route": "GET /api/v1/posts/{postId}/likes",
+  "permission": "read"
+}

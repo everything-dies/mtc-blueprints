@@ -1,0 +1,11 @@
+{
+  "work": "ask",
+  "route": "POST /api/v1/playback/{mediaId}/checkpoint",
+  "permission": "write",
+  "audit": false,
+  "calls": {
+    "playback-coalescer": {
+      "attempts": 1
+    }
+  }
+}

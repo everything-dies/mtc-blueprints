@@ -1,0 +1,317 @@
+syntax = "proto3";
+
+package blueprints.v1;
+
+import "google/protobuf/struct.proto";
+
+message AckReadReceiptBody {
+  string conversationId = 1 [json_name = "conversationId"];
+  string participantId = 2 [json_name = "participantId"];
+  int64 seq = 3 [json_name = "seq"];
+}
+
+message AckReadReceiptOutput {
+}
+
+message AckReadReceiptRequest {
+  string conversationId = 1 [json_name = "conversationId"];
+  blueprints.v1.AckReadReceiptBody body = 2 [json_name = "body"];
+}
+
+message AckReadReceiptResponse {
+  blueprints.v1.AckReadReceiptOutput data = 1 [json_name = "data"];
+}
+
+message CommitFileSyncBody {
+  string fileId = 1 [json_name = "fileId"];
+}
+
+message CommitFileSyncRequest {
+  string fileId = 1 [json_name = "fileId"];
+  blueprints.v1.CommitFileSyncBody body = 2 [json_name = "body"];
+}
+
+message CommitFileSyncResponse {
+  blueprints.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CommitFileSyncStatusRequest {
+  string fileId = 1 [json_name = "fileId"];
+  string operation = 2 [json_name = "operation"];
+}
+
+message CommitFileSyncStatusResponse {
+  blueprints.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message CompletePromptBody {
+  string prompt = 1 [json_name = "prompt"];
+}
+
+message CompletePromptRequest {
+  blueprints.v1.CompletePromptBody body = 1 [json_name = "body"];
+}
+
+message CompletePromptResponse {
+  blueprints.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CompletePromptStatusRequest {
+  string operation = 1 [json_name = "operation"];
+}
+
+message CompletePromptStatusResponse {
+  blueprints.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message ConfirmReservationBody {
+  int64 expectedVersion = 1 [json_name = "expectedVersion"];
+  string reservationId = 2 [json_name = "reservationId"];
+}
+
+message ConfirmReservationOutput {
+}
+
+message ConfirmReservationRequest {
+  string reservationId = 1 [json_name = "reservationId"];
+  blueprints.v1.ConfirmReservationBody body = 2 [json_name = "body"];
+}
+
+message ConfirmReservationResponse {
+  blueprints.v1.ConfirmReservationOutput data = 1 [json_name = "data"];
+}
+
+message GetPostLikesOutput {
+  int64 likes = 1 [json_name = "likes"];
+}
+
+message GetPostLikesRequest {
+  string postId = 1 [json_name = "postId"];
+}
+
+message GetPostLikesResponse {
+  blueprints.v1.GetPostLikesOutput data = 1 [json_name = "data"];
+}
+
+message HoldReservationBody {
+  string checkIn = 1 [json_name = "checkIn"];
+  string checkOut = 2 [json_name = "checkOut"];
+  string guestId = 3 [json_name = "guestId"];
+  string listingId = 4 [json_name = "listingId"];
+}
+
+message HoldReservationOutput {
+  string reservationId = 1 [json_name = "reservationId"];
+  string status = 2 [json_name = "status"];
+}
+
+message HoldReservationRequest {
+  string listingId = 1 [json_name = "listingId"];
+  blueprints.v1.HoldReservationBody body = 2 [json_name = "body"];
+}
+
+message HoldReservationResponse {
+  blueprints.v1.HoldReservationOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message IndexCatalogTermBody {
+  string term = 1 [json_name = "term"];
+  int32 weight = 2 [json_name = "weight"];
+}
+
+message IndexCatalogTermOutput {
+  string termId = 1 [json_name = "termId"];
+}
+
+message IndexCatalogTermRequest {
+  blueprints.v1.IndexCatalogTermBody body = 1 [json_name = "body"];
+}
+
+message IndexCatalogTermResponse {
+  blueprints.v1.IndexCatalogTermOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message IngestVideoBody {
+  string rawObjectKey = 1 [json_name = "rawObjectKey"];
+  string title = 2 [json_name = "title"];
+}
+
+message IngestVideoOutput {
+  string videoId = 1 [json_name = "videoId"];
+}
+
+message IngestVideoRequest {
+  blueprints.v1.IngestVideoBody body = 1 [json_name = "body"];
+}
+
+message IngestVideoResponse {
+  blueprints.v1.IngestVideoOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message InitFileSyncBody {
+  string expectedSha256 = 1 [json_name = "expectedSha256"];
+  string filePath = 2 [json_name = "filePath"];
+}
+
+message InitFileSyncOutput {
+  string fileId = 1 [json_name = "fileId"];
+  string objectKey = 2 [json_name = "objectKey"];
+  string status = 3 [json_name = "status"];
+}
+
+message InitFileSyncRequest {
+  blueprints.v1.InitFileSyncBody body = 1 [json_name = "body"];
+}
+
+message InitFileSyncResponse {
+  blueprints.v1.InitFileSyncOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message PresignFileUploadBody {
+  string contentType = 1 [json_name = "contentType"];
+  string fileId = 2 [json_name = "fileId"];
+}
+
+message PresignFileUploadOutput {
+  string objectKey = 1 [json_name = "objectKey"];
+  string uploadUrl = 2 [json_name = "uploadUrl"];
+}
+
+message PresignFileUploadRequest {
+  string fileId = 1 [json_name = "fileId"];
+  blueprints.v1.PresignFileUploadBody body = 2 [json_name = "body"];
+}
+
+message PresignFileUploadResponse {
+  blueprints.v1.PresignFileUploadOutput data = 1 [json_name = "data"];
+}
+
+message PublishVideoManifestBody {
+  string manifestKey = 1 [json_name = "manifestKey"];
+  string renditionsJson = 2 [json_name = "renditionsJson"];
+  string videoId = 3 [json_name = "videoId"];
+}
+
+message PublishVideoManifestOutput {
+}
+
+message PublishVideoManifestRequest {
+  string videoId = 1 [json_name = "videoId"];
+  blueprints.v1.PublishVideoManifestBody body = 2 [json_name = "body"];
+}
+
+message PublishVideoManifestResponse {
+  blueprints.v1.PublishVideoManifestOutput data = 1 [json_name = "data"];
+}
+
+message RecordLikeBody {
+  int64 delta = 1 [json_name = "delta"];
+  string postId = 2 [json_name = "postId"];
+}
+
+message RecordLikeOutput {
+}
+
+message RecordLikeRequest {
+  string postId = 1 [json_name = "postId"];
+  blueprints.v1.RecordLikeBody body = 2 [json_name = "body"];
+}
+
+message RecordLikeResponse {
+  blueprints.v1.RecordLikeOutput data = 1 [json_name = "data"];
+}
+
+message SavePlaybackCheckpointBody {
+  string mediaId = 1 [json_name = "mediaId"];
+  int64 positionSec = 2 [json_name = "positionSec"];
+  string profileId = 3 [json_name = "profileId"];
+}
+
+message SavePlaybackCheckpointOutput {
+}
+
+message SavePlaybackCheckpointRequest {
+  string mediaId = 1 [json_name = "mediaId"];
+  blueprints.v1.SavePlaybackCheckpointBody body = 2 [json_name = "body"];
+}
+
+message SavePlaybackCheckpointResponse {
+  blueprints.v1.SavePlaybackCheckpointOutput data = 1 [json_name = "data"];
+}
+
+message SuggestTermsOutput {
+  repeated blueprints.v1.SuggestTermsTerm terms = 1 [json_name = "terms"];
+}
+
+message SuggestTermsRequest {
+  int32 limit = 1 [json_name = "limit"];
+  string q = 2 [json_name = "q"];
+}
+
+message SuggestTermsResponse {
+  blueprints.v1.SuggestTermsOutput data = 1 [json_name = "data"];
+}
+
+message SuggestTermsTerm {
+  string term = 1 [json_name = "term"];
+  int32 weight = 2 [json_name = "weight"];
+}
+
+message TrackedStatus {
+  string acceptedAt = 1 [json_name = "acceptedAt"];
+  blueprints.v1.TrackedStatusError error = 2 [json_name = "error"];
+  string expiresAt = 3 [json_name = "expiresAt"];
+  string finishedAt = 4 [json_name = "finishedAt"];
+  string id = 5 [json_name = "id"];
+  google.protobuf.Value result = 6 [json_name = "result"];
+  string startedAt = 7 [json_name = "startedAt"];
+  string state = 8 [json_name = "state"];
+}
+
+message TrackedStatusError {
+  string code = 1 [json_name = "code"];
+}
+
+message UpdateDriverLocationBody {
+  string driverId = 1 [json_name = "driverId"];
+  double lat = 2 [json_name = "lat"];
+  double lon = 3 [json_name = "lon"];
+}
+
+message UpdateDriverLocationOutput {
+}
+
+message UpdateDriverLocationRequest {
+  string driverId = 1 [json_name = "driverId"];
+  blueprints.v1.UpdateDriverLocationBody body = 2 [json_name = "body"];
+}
+
+message UpdateDriverLocationResponse {
+  blueprints.v1.UpdateDriverLocationOutput data = 1 [json_name = "data"];
+}
+
+service Service {
+  rpc SuggestTerms (blueprints.v1.SuggestTermsRequest) returns (blueprints.v1.SuggestTermsResponse);
+  rpc IndexCatalogTerm (blueprints.v1.IndexCatalogTermRequest) returns (blueprints.v1.IndexCatalogTermResponse);
+  rpc AckReadReceipt (blueprints.v1.AckReadReceiptRequest) returns (blueprints.v1.AckReadReceiptResponse);
+  rpc UpdateDriverLocation (blueprints.v1.UpdateDriverLocationRequest) returns (blueprints.v1.UpdateDriverLocationResponse);
+  rpc InitFileSync (blueprints.v1.InitFileSyncRequest) returns (blueprints.v1.InitFileSyncResponse);
+  rpc CommitFileSync (blueprints.v1.CommitFileSyncRequest) returns (blueprints.v1.CommitFileSyncResponse);
+  rpc CommitFileSyncStatus (blueprints.v1.CommitFileSyncStatusRequest) returns (blueprints.v1.CommitFileSyncStatusResponse);
+  rpc PresignFileUpload (blueprints.v1.PresignFileUploadRequest) returns (blueprints.v1.PresignFileUploadResponse);
+  rpc HoldReservation (blueprints.v1.HoldReservationRequest) returns (blueprints.v1.HoldReservationResponse);
+  rpc SavePlaybackCheckpoint (blueprints.v1.SavePlaybackCheckpointRequest) returns (blueprints.v1.SavePlaybackCheckpointResponse);
+  rpc GetPostLikes (blueprints.v1.GetPostLikesRequest) returns (blueprints.v1.GetPostLikesResponse);
+  rpc RecordLike (blueprints.v1.RecordLikeRequest) returns (blueprints.v1.RecordLikeResponse);
+  rpc CompletePrompt (blueprints.v1.CompletePromptRequest) returns (blueprints.v1.CompletePromptResponse);
+  rpc CompletePromptStatus (blueprints.v1.CompletePromptStatusRequest) returns (blueprints.v1.CompletePromptStatusResponse);
+  rpc ConfirmReservation (blueprints.v1.ConfirmReservationRequest) returns (blueprints.v1.ConfirmReservationResponse);
+  rpc IngestVideo (blueprints.v1.IngestVideoRequest) returns (blueprints.v1.IngestVideoResponse);
+  rpc PublishVideoManifest (blueprints.v1.PublishVideoManifestRequest) returns (blueprints.v1.PublishVideoManifestResponse);
+}

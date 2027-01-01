@@ -1,0 +1,85 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+      meilisearch:
+        image: getmeili/meilisearch:v1.13
+        env:
+          MEILI_MASTER_KEY: mtc_blueprints_master_key
+          MEILI_NO_ANALYTICS: "true"
+        ports:
+          - 127.0.0.1:7700:7700
+    env:
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+      STORETEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres?sslmode=disable
+      MINIO_ENDPOINT: http://127.0.0.1:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MEILI_URL: http://127.0.0.1:7700
+      MEILI_MASTER_KEY: mtc_blueprints_master_key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Install FFmpeg and start MinIO (S3-compatible Circle 3 storage)
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          docker run -d --name minio \
+            -p 127.0.0.1:9000:9000 \
+            -e MINIO_ROOT_USER=minioadmin \
+            -e MINIO_ROOT_PASSWORD=minioadmin \
+            minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9000/minio/health/live && curl -sf http://127.0.0.1:7700/health; then
+              echo "MinIO and Meilisearch ready"
+              break
+            fi
+            sleep 1
+          done
+      - name: Populate module cache and verify go.mod tidiness
+        run: |
+          go mod download
+          go mod tidy -diff
+      - name: Architecture audit, migration lint & zero-drift spec/client/anatomy/proto check
+        run: |
+          go tool mtc check --fail-on ERROR
+          go tool mtc export openapi > /tmp/openapi.check.json
+          diff -u openapi.json /tmp/openapi.check.json
+          go tool mtc export ts-client > /tmp/client.check.ts
+          diff -u client.ts /tmp/client.check.ts
+          go tool mtc export graph > /tmp/topology.check.mmd
+          diff -u topology.mmd /tmp/topology.check.mmd
+          go tool mtc anatomy --repo https://github.com/everything-dies/mtc-blueprints/blob/main > /tmp/anatomy.check.html
+          diff -u anatomy.html /tmp/anatomy.check.html
+          go tool mtc anatomy json --repo https://github.com/everything-dies/mtc-blueprints/blob/main > /tmp/anatomy.check.json
+          diff -u anatomy.json /tmp/anatomy.check.json
+          go tool mtc-grpc -openapi openapi.json -anatomy anatomy.json -package blueprints.v1 -out /tmp/service.check.proto
+          diff -u service.proto /tmp/service.check.proto
+      - name: Run full live 9-blueprint verification suite (PG 17 + PostGIS + MinIO + Meilisearch + FFmpeg)
+        run: ./verify.sh
+      - name: Run strict golangci-lint and staticcheck
+        run: ./lint.sh

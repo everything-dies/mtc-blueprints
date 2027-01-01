@@ -1,0 +1,21 @@
+{
+  "work": "process",
+  "route": "POST /api/v1/files/{fileId}/commit",
+  "permission": "write",
+  "audit": false,
+  "capacity": {
+    "waiting": 50,
+    "workers": 2
+  },
+  "tracked": {
+    "route": "GET /api/v1/files/{fileId}/commit/{operation}",
+    "attempts": 2,
+    "timeout": "1m",
+    "retain": "168h"
+  },
+  "calls": {
+    "blob-gateway": {
+      "attempts": 1
+    }
+  }
+}
