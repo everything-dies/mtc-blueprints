@@ -1,0 +1,30 @@
+.github/workflows/ci.yml
+  h_c82b19fdcb9818 48,50
+.gitignore
+  h_c82b19fdcb9818 20
+README.md
+  h_c82b19fdcb9818 26-27
+blueprints/10_polyglot_rust_grpc_test.go
+  h_c82b19fdcb9818 1-148
+go.mod
+  h_c82b19fdcb9818 14,20
+polyglot/rust-grpc/Cargo.toml
+  h_c82b19fdcb9818 1-14
+polyglot/rust-grpc/README.md
+  h_c82b19fdcb9818 1-22
+polyglot/rust-grpc/build.rs
+  h_c82b19fdcb9818 1-7
+polyglot/rust-grpc/src/main.rs
+  h_c82b19fdcb9818 1-119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "fd4d05513453c3584cc393bd567018e1d386259e",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
