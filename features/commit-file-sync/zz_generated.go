@@ -20,11 +20,11 @@ func Mount(runtime *factory.Runtime, service *factory.Service, services app.Serv
 	services = services.WithTransient(nil)
 	return factory.Serve(runtime, service, factory.Endpoint[Input, struct{}, struct{}]{
 		Name:       "commit-file-sync",
-		Route:      "POST /api/v1/files/{fileId}/commit",
+		Route:      "POST /api/v1/files/commit",
 		Roles:      nil,
 		Permission: "write",
 		Capacity:   &factory.Capacity{Waiting: 50, Workers: 2},
-		Tracked:    &factory.TrackedSettings{Route: "GET /api/v1/files/{fileId}/commit/{operation}", Attempts: 2, Timeout: 60 * time.Second, Retain: 604800 * time.Second},
+		Tracked:    &factory.TrackedSettings{Route: "GET /api/v1/files/commit/{operation}", Attempts: 2, Timeout: 60 * time.Second, Retain: 604800 * time.Second},
 		Policies:   policies,
 		Validate:   Validate,
 		Authorize:  func(caller platform.Identity, _ struct{}, input Input) error { return Authorize(caller, input) },

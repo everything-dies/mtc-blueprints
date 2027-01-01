@@ -22,9 +22,13 @@ message AckReadReceiptResponse {
   blueprints.v1.AckReadReceiptOutput data = 1 [json_name = "data"];
 }
 
-message CommitFileSyncRequest {
+message CommitFileSyncBody {
   string fileId = 1 [json_name = "fileId"];
   string tenant = 2 [json_name = "tenant"];
+}
+
+message CommitFileSyncRequest {
+  blueprints.v1.CommitFileSyncBody body = 1 [json_name = "body"];
 }
 
 message CommitFileSyncResponse {
@@ -33,9 +37,7 @@ message CommitFileSyncResponse {
 }
 
 message CommitFileSyncStatusRequest {
-  string fileId = 1 [json_name = "fileId"];
-  string operation = 2 [json_name = "operation"];
-  string tenant = 3 [json_name = "tenant"];
+  string operation = 1 [json_name = "operation"];
 }
 
 message CommitFileSyncStatusResponse {
@@ -294,6 +296,8 @@ message UpdateDriverLocationResponse {
 service Service {
   rpc SuggestTerms (blueprints.v1.SuggestTermsRequest) returns (blueprints.v1.SuggestTermsResponse);
   rpc IndexCatalogTerm (blueprints.v1.IndexCatalogTermRequest) returns (blueprints.v1.IndexCatalogTermResponse);
+  rpc CommitFileSync (blueprints.v1.CommitFileSyncRequest) returns (blueprints.v1.CommitFileSyncResponse);
+  rpc CommitFileSyncStatus (blueprints.v1.CommitFileSyncStatusRequest) returns (blueprints.v1.CommitFileSyncStatusResponse);
   rpc InitFileSync (blueprints.v1.InitFileSyncRequest) returns (blueprints.v1.InitFileSyncResponse);
   rpc HoldReservation (blueprints.v1.HoldReservationRequest) returns (blueprints.v1.HoldReservationResponse);
   rpc GetPostLikes (blueprints.v1.GetPostLikesRequest) returns (blueprints.v1.GetPostLikesResponse);
@@ -302,8 +306,6 @@ service Service {
   rpc ConfirmReservation (blueprints.v1.ConfirmReservationRequest) returns (blueprints.v1.ConfirmReservationResponse);
   rpc AckReadReceipt (blueprints.v1.AckReadReceiptRequest) returns (blueprints.v1.AckReadReceiptResponse);
   rpc UpdateDriverLocation (blueprints.v1.UpdateDriverLocationRequest) returns (blueprints.v1.UpdateDriverLocationResponse);
-  rpc CommitFileSync (blueprints.v1.CommitFileSyncRequest) returns (blueprints.v1.CommitFileSyncResponse);
-  rpc CommitFileSyncStatus (blueprints.v1.CommitFileSyncStatusRequest) returns (blueprints.v1.CommitFileSyncStatusResponse);
   rpc PresignFileUpload (blueprints.v1.PresignFileUploadRequest) returns (blueprints.v1.PresignFileUploadResponse);
   rpc SavePlaybackCheckpoint (blueprints.v1.SavePlaybackCheckpointRequest) returns (blueprints.v1.SavePlaybackCheckpointResponse);
   rpc RecordLike (blueprints.v1.RecordLikeRequest) returns (blueprints.v1.RecordLikeResponse);

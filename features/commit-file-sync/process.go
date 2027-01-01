@@ -3,6 +3,7 @@ package commitfilesync
 
 import (
 	"context"
+	"errors"
 
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -11,8 +12,8 @@ import (
 )
 
 type Input struct {
-	Tenant string `json:"-" path:"tenant"`
-	FileID string `json:"-" path:"fileId"`
+	Tenant string `json:"tenant"`
+	FileID string `json:"fileId"`
 }
 
 type Prepared struct {
@@ -23,13 +24,21 @@ type Prepared struct {
 type Output struct{}
 
 func Validate(input Input) error {
+	if input.Tenant == "" {
+		return platform.FieldError{Field: "tenant", Message: "required"}
+	}
 	if input.FileID == "" {
 		return platform.FieldError{Field: "fileId", Message: "required"}
 	}
 	return nil
 }
 
-func Authorize(platform.Identity, Input) error { return nil }
+func Authorize(caller platform.Identity, input Input) error {
+	if caller.Tenant != input.Tenant {
+		return errors.New("tenant mismatch")
+	}
+	return nil
+}
 
 func Prepare(ctx context.Context, services app.Services, input Input) (Prepared, error) {
 	if services.BlobGateway == nil {

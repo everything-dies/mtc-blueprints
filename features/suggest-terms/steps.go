@@ -9,6 +9,7 @@ import (
 
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
+	"github.com/everything-dies/mechanization-takes-command/store"
 	"github.com/everything-dies/mtc-blueprints/store/tables"
 )
 
@@ -38,7 +39,7 @@ func Steps(ctx context.Context, env factory.Env, input Input) (Output, error) {
 	prefix := strings.ToLower(strings.TrimSpace(input.Prefix))
 
 	var matched []Term
-	err := tables.CatalogTerms.Each(ctx, env.Tx, nil, func(row tables.CatalogTerm) bool {
+	err := tables.CatalogTerms.Each(ctx, env.Tx, store.All[tables.CatalogTerm](), func(row tables.CatalogTerm) bool {
 		if prefix == "" || strings.HasPrefix(strings.ToLower(row.Term), prefix) {
 			matched = append(matched, Term{
 				Term:   row.Term,

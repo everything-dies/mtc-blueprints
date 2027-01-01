@@ -295,15 +295,17 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
-    async commitFileSync(params: { fileId: string; tenant: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
-      return (await request<TrackedStatus>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/commit`, {
+    async commitFileSync(body: { fileId: string; tenant: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", "/api/v1/files/commit", {
+        body,
+        bodyType: "json",
         responseMode: "json",
         reqOptions,
       })).data;
     },
 
-    async commitFileSyncStatus(params: { fileId: string; operation: string; tenant: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
-      return (await request<TrackedStatus>("GET", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/commit/${encodeURIComponent(String(params.operation))}`, {
+    async commitFileSyncStatus(params: { operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/files/commit/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       })).data;
@@ -441,14 +443,16 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-    async commitFileSync(params: { fileId: string; tenant: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
-      return request<TrackedStatus>("POST", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/commit`, {
+    async commitFileSync(body: { fileId: string; tenant: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
+      return request<TrackedStatus>("POST", "/api/v1/files/commit", {
+        body,
+        bodyType: "json",
         responseMode: "json",
         reqOptions,
       });
     },
-    async commitFileSyncStatus(params: { fileId: string; operation: string; tenant: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
-      return request<TrackedStatus>("GET", `/api/v1/tenants/${encodeURIComponent(String(params.tenant))}/files/${encodeURIComponent(String(params.fileId))}/commit/${encodeURIComponent(String(params.operation))}`, {
+    async commitFileSyncStatus(params: { operation: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
+      return request<TrackedStatus>("GET", `/api/v1/files/commit/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });

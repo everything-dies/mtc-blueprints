@@ -2,7 +2,7 @@
   "v": 1,
   "service": "github.com/everything-dies/mtc-blueprints",
   "repoUrl": "https://github.com/everything-dies/mtc-blueprints/blob/main",
-  "fingerprint": "b60c04239c41",
+  "fingerprint": "53a7235720aa",
   "audit": {
     "trustedBase": [
       {
@@ -1299,35 +1299,32 @@
       "guard": null,
       "sagaSteps": [],
       "auditAction": "",
-      "authorizeNoop": true,
+      "authorizeNoop": false,
       "file": "features/commit-file-sync/contracts.go",
-      "fingerprint": "7e69d3d772ab",
+      "fingerprint": "fe5ef3c48940",
       "endpoints": [
         {
           "method": "POST",
-          "path": "/api/v1/tenants/{tenant}/files/{fileId}/commit",
+          "path": "/api/v1/files/commit",
           "role": "",
           "status": 202,
-          "params": [
-            {
-              "in": "path",
-              "name": "fileId",
-              "required": true,
-              "schema": {
+          "params": null,
+          "reqMedia": "application/json",
+          "req": {
+            "properties": {
+              "fileId": {
+                "type": "string"
+              },
+              "tenant": {
                 "type": "string"
               }
             },
-            {
-              "in": "path",
-              "name": "tenant",
-              "required": true,
-              "schema": {
-                "type": "string"
-              }
-            }
-          ],
-          "reqMedia": "",
-          "req": null,
+            "required": [
+              "fileId",
+              "tenant"
+            ],
+            "type": "object"
+          },
           "respMedia": "application/json",
           "res": {
             "$ref": "#/components/schemas/TrackedStatus"
@@ -1345,29 +1342,13 @@
         },
         {
           "method": "GET",
-          "path": "/api/v1/tenants/{tenant}/files/{fileId}/commit/{operation}",
+          "path": "/api/v1/files/commit/{operation}",
           "role": "tracked-status",
           "status": 200,
           "params": [
             {
               "in": "path",
-              "name": "fileId",
-              "required": true,
-              "schema": {
-                "type": "string"
-              }
-            },
-            {
-              "in": "path",
               "name": "operation",
-              "required": true,
-              "schema": {
-                "type": "string"
-              }
-            },
-            {
-              "in": "path",
-              "name": "tenant",
               "required": true,
               "schema": {
                 "type": "string"

@@ -67,6 +67,6 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 func OutboxPolicies() map[string]factory.SinkPolicy {
 	return map[string]factory.SinkPolicy{
 		"search-indexer":   {Type: "broker", Handle: "searchIndexer", Timeout: 5000000000, Failures: 5, Cooldown: 30000000000},
-		"transcode-worker": {Type: "broker", Handle: "transcodeWorker", Timeout: 5000000000, Failures: 5, Cooldown: 30000000000},
+		"transcode-worker": {Type: "broker", Handle: "transcodeWorker", Timeout: 30000000000, Failures: 5, Cooldown: 30000000000},
 	}
 }
