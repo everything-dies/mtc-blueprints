@@ -24,7 +24,12 @@ import (
 type mockTokens struct{}
 
 func (mockTokens) Verify(ctx context.Context, token string) (platform.Identity, error) {
-	return platform.Identity{Tenant: token, UserID: "user1", Roles: []string{"admin"}}, nil
+	return platform.Identity{
+		Tenant: token,
+		UserID: "user1",
+		Roles:  []string{"admin"},
+		Grants: map[string][]string{token: {"read", "write"}},
+	}, nil
 }
 
 func Test12BoundedBoardBudgetRealtimeAndRLS(t *testing.T) {
@@ -81,11 +86,14 @@ func Test12BoundedBoardBudgetRealtimeAndRLS(t *testing.T) {
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, srvB.URL+"/events?topic=board:"+boardID, nil)
 	req.Header.Set("Authorization", "Bearer "+tenant)
 
-	resp, errReq := http.DefaultClient.Do(req)
+	resp, errReq := srvB.Client().Do(req)
 	if errReq != nil {
 		t.Fatalf("SSE connect: %v", errReq)
 	}
 	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("SSE connect expected 200 OK, got %d", resp.StatusCode)
+	}
 
 	reader := bufio.NewReader(resp.Body)
 	eventsChan := make(chan string, 10)
