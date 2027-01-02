@@ -1,10 +1,16 @@
 package circle3
 
 import (
+	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
+	"time"
+
+	"github.com/tetratelabs/wazero"
+	"github.com/tetratelabs/wazero/sys"
 )
 
 func TestBloodWasmKernelZeroCGo(t *testing.T) {
@@ -85,4 +91,56 @@ func TestBloodWasmKernelZeroCGo(t *testing.T) {
 		t.Fatalf("expected exact > pref > subseq > 0, got exact=%d pref=%d subseq=%d", exact, pref, subseq)
 	}
 	t.Logf("wazero executed Blood wasm32 (0 CGo, 0 host imports): dispatch=%+v rank=(exact=%d pref=%d subseq=%d)", score, exact, pref, subseq)
+}
+
+// TestWazeroContextCancellationPreemptsInfiniteLoop verifies the same runtime configuration
+// used by BloodWasmKernel (WithMemoryLimitPages + WithCloseOnContextDone) deterministically
+// preempts an adversarial infinite loop inside a sandboxed WASM module when the caller's
+// context deadline expires, with zero CGo and zero host imports.
+func TestWazeroContextCancellationPreemptsInfiniteLoop(t *testing.T) {
+	// Minimal valid WASM binary: (module (func (export "spin") (loop (br 0))))
+	infiniteLoopWasm := []byte{
+		0x00, 0x61, 0x73, 0x6d, // magic \0asm
+		0x01, 0x00, 0x00, 0x00, // version 1
+		0x01, 0x04, 0x01, 0x60, 0x00, 0x00, // type section: () -> ()
+		0x03, 0x02, 0x01, 0x00, // function section: func 0 has type 0
+		0x07, 0x08, 0x01, 0x04, 's', 'p', 'i', 'n', 0x00, 0x00, // export "spin" -> func 0
+		0x0a, 0x09, 0x01, 0x07, 0x00, 0x03, 0x40, 0x0c, 0x00, 0x0b, 0x0b, // code: loop; br 0; end; end
+	}
+
+	rt := wazero.NewRuntimeWithConfig(t.Context(), wazero.NewRuntimeConfig().
+		WithMemoryLimitPages(64).
+		WithCloseOnContextDone(true))
+	defer func() { _ = rt.Close(t.Context()) }()
+
+	compiled, err := rt.CompileModule(t.Context(), infiniteLoopWasm)
+	if err != nil {
+		t.Fatalf("compile infinite-loop wasm: %v", err)
+	}
+	if imports := compiled.ImportedFunctions(); len(imports) != 0 {
+		t.Fatalf("expected 0 host imports, got %d", len(imports))
+	}
+	mod, err := rt.InstantiateModule(t.Context(), compiled, wazero.NewModuleConfig().WithName("spin_test"))
+	if err != nil {
+		t.Fatalf("instantiate spin_test: %v", err)
+	}
+
+	callCtx, cancel := context.WithTimeout(t.Context(), 25*time.Millisecond)
+	defer cancel()
+
+	start := time.Now()
+	_, callErr := mod.ExportedFunction("spin").Call(callCtx)
+	elapsed := time.Since(start)
+
+	if callErr == nil {
+		t.Fatal("expected infinite-loop WASM execution to be preempted on context deadline")
+	}
+	var exitErr *sys.ExitError
+	if !errors.Is(callErr, context.DeadlineExceeded) && !errors.As(callErr, &exitErr) {
+		t.Fatalf("expected context deadline or wazero exit error, got: %v", callErr)
+	}
+	if elapsed > 500*time.Millisecond {
+		t.Fatalf("preemption took too long: %s (expected < 500ms)", elapsed)
+	}
+	t.Logf("wazero preempted adversarial WASM infinite loop in %s: %v", elapsed.Round(time.Millisecond), callErr)
 }

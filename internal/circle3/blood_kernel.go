@@ -36,7 +36,8 @@ type BloodWasmKernel struct {
 // the module requests any host imports.
 func NewBloodWasmKernel(ctx context.Context, wasmBytes []byte) (*BloodWasmKernel, error) {
 	rt := wazero.NewRuntimeWithConfig(ctx, wazero.NewRuntimeConfig().
-		WithMemoryLimitPages(64)) // Hard 4 MiB linear memory cap.
+		WithMemoryLimitPages(64).     // Hard 4 MiB linear memory cap.
+		WithCloseOnContextDone(true)) // Preempt runaway WASM loops on context cancel/deadline.
 
 	compiled, err := rt.CompileModule(ctx, wasmBytes)
 	if err != nil {
