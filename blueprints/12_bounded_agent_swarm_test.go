@@ -14,29 +14,12 @@ import (
 
 	"github.com/everything-dies/mechanization-takes-command/platform"
 	"github.com/everything-dies/mtc-blueprints/internal/circle2"
+	rag "github.com/everything-dies/mtc-rag"
 	realtime "github.com/everything-dies/mtc-realtime"
 	"github.com/everything-dies/mtc-realtime/pgbus"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
-
-type mockEmbedder struct {
-	dims int
-}
-
-func (m *mockEmbedder) Embed(ctx context.Context, texts []string) ([][]float32, error) {
-	out := make([][]float32, 0, len(texts))
-	for range texts {
-		vec := make([]float32, m.dims)
-		vec[0] = 1.0 // dummy
-		out = append(out, vec)
-	}
-	return out, nil
-}
-
-func (m *mockEmbedder) Dims() int {
-	return m.dims
-}
 
 type mockTokens struct{}
 
@@ -77,7 +60,12 @@ func Test12BoundedBoardBudgetRealtimeAndRLS(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.Handle("/", gwB.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {})))
 	srvB := httptest.NewServer(mux)
-	defer srvB.Close()
+	defer func() {
+		cancel()
+		_ = hubB.Close(context.Background())
+		srvB.CloseClientConnections()
+		srvB.Close()
+	}()
 
 	board := circle2.NewSwarmBoard(pool, busA)
 
@@ -251,7 +239,7 @@ func Test12OfflineConsolidationAndAdaptiveRRFRecall(t *testing.T) {
 		}
 	}
 
-	embedder := &mockEmbedder{dims: 64}
+	embedder := rag.HashEmbedder{}
 	synthesize := func(in []circle2.BoardPost) []circle2.MemoryDraft {
 		out := make([]circle2.MemoryDraft, 0, len(in))
 		for _, p := range in {

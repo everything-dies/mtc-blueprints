@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"math"
+	"sort"
 
 	rag "github.com/everything-dies/mtc-rag"
 	realtime "github.com/everything-dies/mtc-realtime"
@@ -242,12 +244,11 @@ func (s *SwarmBoard) RecallMemory(ctx context.Context, tenant, boardID, query st
 		qProfile := rag.ClassifyQuery(query)
 
 		rows, errQuery := tx.Query(ctx, `
-			SELECT id, title, content,
-			       ts_rank_cd(search_tsv, websearch_to_tsquery('simple', $2)) AS lexical_score,
-			       1.0 - (embedding <=> $3::real[]) AS dense_score
+			SELECT id, title, content, embedding,
+			       ts_rank_cd(search_tsv, websearch_to_tsquery('simple', $2)) AS lexical_score
 			FROM public.agent_memory_chunks
 			WHERE board_id = $1
-		`, boardID, query, emb)
+		`, boardID, query)
 		if errQuery != nil {
 			return errQuery
 		}
@@ -255,21 +256,35 @@ func (s *SwarmBoard) RecallMemory(ctx context.Context, tenant, boardID, query st
 
 		var lexicalResults []rag.Candidate
 		var denseResults []rag.Candidate
-		var hitMap = make(map[string]MemoryHit)
+		hitMap := make(map[string]MemoryHit)
 
 		for rows.Next() {
 			var h MemoryHit
-			var lexScore, denseScore float32
-			if errScan := rows.Scan(&h.ID, &h.Title, &h.Content, &lexScore, &denseScore); errScan != nil {
+			var rowEmb []float32
+			var lexScore float32
+			if errScan := rows.Scan(&h.ID, &h.Title, &h.Content, &rowEmb, &lexScore); errScan != nil {
 				return errScan
 			}
 			hitMap[h.ID] = h
-			lexicalResults = append(lexicalResults, rag.Candidate{ID: h.ID, Score: lexScore})
-			denseResults = append(denseResults, rag.Candidate{ID: h.ID, Score: denseScore})
+			if lexScore > 0 {
+				lexicalResults = append(lexicalResults, rag.Candidate{ID: h.ID, Score: lexScore})
+			}
+			denseResults = append(denseResults, rag.Candidate{ID: h.ID, Score: cosineSimilarity(rowEmb, emb)})
 		}
 		if errRows := rows.Err(); errRows != nil {
 			return errRows
 		}
+
+		sortCandidatesDesc := func(list []rag.Candidate) {
+			sort.Slice(list, func(i, j int) bool {
+				if list[i].Score != list[j].Score {
+					return list[i].Score > list[j].Score
+				}
+				return list[i].ID < list[j].ID
+			})
+		}
+		sortCandidatesDesc(lexicalResults)
+		sortCandidatesDesc(denseResults)
 
 		fused := rag.FuseRRFWeighted(60, [][]rag.Candidate{lexicalResults, denseResults}, []float32{qProfile.FTSWeight, qProfile.VectorWeight})
 		for i, res := range fused {
@@ -283,6 +298,24 @@ func (s *SwarmBoard) RecallMemory(ctx context.Context, tenant, boardID, query st
 		return nil
 	})
 	return hits, err
+}
+
+func cosineSimilarity(a, b []float32) float32 {
+	if len(a) == 0 || len(a) != len(b) {
+		return 0
+	}
+	var dot, normA, normB float64
+	for i := range a {
+		av := float64(a[i])
+		bv := float64(b[i])
+		dot += av * bv
+		normA += av * av
+		normB += bv * bv
+	}
+	if normA == 0 || normB == 0 {
+		return 0
+	}
+	return float32(dot / (math.Sqrt(normA) * math.Sqrt(normB)))
 }
 
 type FanoutBarrier struct {

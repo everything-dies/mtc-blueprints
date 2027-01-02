@@ -14,8 +14,17 @@ import (
 // AccessAudit is the generated database row model.
 type AccessAudit = sqlc.AccessAudit
 
+// AgentBoard is the generated database row model.
+type AgentBoard = sqlc.AgentBoard
+
+// AgentBoardPost is the generated database row model.
+type AgentBoardPost = sqlc.AgentBoardPost
+
 // AgentCredential is the generated database row model.
 type AgentCredential = sqlc.AgentCredential
+
+// AgentMemoryChunk is the generated database row model.
+type AgentMemoryChunk = sqlc.AgentMemoryChunk
 
 // CatalogTerm is the generated database row model.
 type CatalogTerm = sqlc.CatalogTerm
@@ -28,6 +37,12 @@ type Document = sqlc.Document
 
 // DriverLocation is the generated database row model.
 type DriverLocation = sqlc.DriverLocation
+
+// FanoutItem is the generated database row model.
+type FanoutItem = sqlc.FanoutItem
+
+// FanoutRun is the generated database row model.
+type FanoutRun = sqlc.FanoutRun
 
 // OutboxDelivery is the generated database row model.
 type OutboxDelivery = sqlc.OutboxDelivery
@@ -70,6 +85,102 @@ type TrackedOperation = sqlc.TrackedOperation
 
 // VideoAsset is the generated database row model.
 type VideoAsset = sqlc.VideoAsset
+
+type agentBoardPostsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[AgentBoardPost]
+	// ID filters and sorts by id.
+	ID store.Text[AgentBoardPost]
+	// BoardID filters and sorts by board_id.
+	BoardID store.Text[AgentBoardPost]
+	// Seq filters and sorts by seq.
+	Seq store.Column[int32, AgentBoardPost]
+	// AgentID filters and sorts by agent_id.
+	AgentID store.Text[AgentBoardPost]
+	// OwnerID filters and sorts by owner_id.
+	OwnerID store.Text[AgentBoardPost]
+	// Kind filters and sorts by kind.
+	Kind store.Text[AgentBoardPost]
+	// Body filters and sorts by body.
+	Body store.Text[AgentBoardPost]
+	// Consolidated filters and sorts by consolidated.
+	Consolidated store.Column[bool, AgentBoardPost]
+	// Version filters and sorts by version.
+	Version store.Column[int64, AgentBoardPost]
+}
+
+// AgentBoardPosts is the typed handle for the agent_board_posts table.
+var AgentBoardPosts = genruntime.NewTable[AgentBoardPost]("agent_board_posts", true, agentBoardPostsColumns{
+	Tenant:       store.Text[AgentBoardPost]{Column: genruntime.NewColumn[string, AgentBoardPost]("tenant")},
+	ID:           store.Text[AgentBoardPost]{Column: genruntime.NewColumn[string, AgentBoardPost]("id")},
+	BoardID:      store.Text[AgentBoardPost]{Column: genruntime.NewColumn[string, AgentBoardPost]("board_id")},
+	Seq:          genruntime.NewColumn[int32, AgentBoardPost]("seq"),
+	AgentID:      store.Text[AgentBoardPost]{Column: genruntime.NewColumn[string, AgentBoardPost]("agent_id")},
+	OwnerID:      store.Text[AgentBoardPost]{Column: genruntime.NewColumn[string, AgentBoardPost]("owner_id")},
+	Kind:         store.Text[AgentBoardPost]{Column: genruntime.NewColumn[string, AgentBoardPost]("kind")},
+	Body:         store.Text[AgentBoardPost]{Column: genruntime.NewColumn[string, AgentBoardPost]("body")},
+	Consolidated: genruntime.NewColumn[bool, AgentBoardPost]("consolidated"),
+	Version:      genruntime.NewColumn[int64, AgentBoardPost]("version"),
+})
+
+type agentBoardsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[AgentBoard]
+	// ID filters and sorts by id.
+	ID store.Text[AgentBoard]
+	// Topic filters and sorts by topic.
+	Topic store.Text[AgentBoard]
+	// MaxPosts filters and sorts by max_posts.
+	MaxPosts store.Column[int32, AgentBoard]
+	// PostCount filters and sorts by post_count.
+	PostCount store.Column[int32, AgentBoard]
+	// Status filters and sorts by status.
+	Status store.Text[AgentBoard]
+	// Version filters and sorts by version.
+	Version store.Column[int64, AgentBoard]
+}
+
+// AgentBoards is the typed handle for the agent_boards table.
+var AgentBoards = genruntime.NewTable[AgentBoard]("agent_boards", true, agentBoardsColumns{
+	Tenant:    store.Text[AgentBoard]{Column: genruntime.NewColumn[string, AgentBoard]("tenant")},
+	ID:        store.Text[AgentBoard]{Column: genruntime.NewColumn[string, AgentBoard]("id")},
+	Topic:     store.Text[AgentBoard]{Column: genruntime.NewColumn[string, AgentBoard]("topic")},
+	MaxPosts:  genruntime.NewColumn[int32, AgentBoard]("max_posts"),
+	PostCount: genruntime.NewColumn[int32, AgentBoard]("post_count"),
+	Status:    store.Text[AgentBoard]{Column: genruntime.NewColumn[string, AgentBoard]("status")},
+	Version:   genruntime.NewColumn[int64, AgentBoard]("version"),
+})
+
+type agentMemoryChunksColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[AgentMemoryChunk]
+	// ID filters and sorts by id.
+	ID store.Text[AgentMemoryChunk]
+	// BoardID filters and sorts by board_id.
+	BoardID store.Text[AgentMemoryChunk]
+	// Title filters and sorts by title.
+	Title store.Text[AgentMemoryChunk]
+	// Content filters and sorts by content.
+	Content store.Text[AgentMemoryChunk]
+	// Embedding filters and sorts by embedding.
+	Embedding store.Column[[]float32, AgentMemoryChunk]
+	// SearchTsv filters and sorts by search_tsv.
+	SearchTsv store.Column[interface{}, AgentMemoryChunk]
+	// Version filters and sorts by version.
+	Version store.Column[int64, AgentMemoryChunk]
+}
+
+// AgentMemoryChunks is the typed handle for the agent_memory_chunks table.
+var AgentMemoryChunks = genruntime.NewTable[AgentMemoryChunk]("agent_memory_chunks", true, agentMemoryChunksColumns{
+	Tenant:    store.Text[AgentMemoryChunk]{Column: genruntime.NewColumn[string, AgentMemoryChunk]("tenant")},
+	ID:        store.Text[AgentMemoryChunk]{Column: genruntime.NewColumn[string, AgentMemoryChunk]("id")},
+	BoardID:   store.Text[AgentMemoryChunk]{Column: genruntime.NewColumn[string, AgentMemoryChunk]("board_id")},
+	Title:     store.Text[AgentMemoryChunk]{Column: genruntime.NewColumn[string, AgentMemoryChunk]("title")},
+	Content:   store.Text[AgentMemoryChunk]{Column: genruntime.NewColumn[string, AgentMemoryChunk]("content")},
+	Embedding: genruntime.NewColumn[[]float32, AgentMemoryChunk]("embedding"),
+	SearchTsv: genruntime.NewColumn[interface{}, AgentMemoryChunk]("search_tsv"),
+	Version:   genruntime.NewColumn[int64, AgentMemoryChunk]("version"),
+})
 
 type catalogTermsColumns struct {
 	// Tenant filters and sorts by tenant.
@@ -141,6 +252,62 @@ var DriverLocations = genruntime.NewTable[DriverLocation]("driver_locations", tr
 	Lat:       genruntime.NewColumn[float64, DriverLocation]("lat"),
 	UpdatedMs: genruntime.NewColumn[int64, DriverLocation]("updated_ms"),
 	Version:   genruntime.NewColumn[int64, DriverLocation]("version"),
+})
+
+type fanoutItemsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[FanoutItem]
+	// ID filters and sorts by id.
+	ID store.Text[FanoutItem]
+	// RunID filters and sorts by run_id.
+	RunID store.Text[FanoutItem]
+	// ItemKey filters and sorts by item_key.
+	ItemKey store.Text[FanoutItem]
+	// WorkerAgentID filters and sorts by worker_agent_id.
+	WorkerAgentID store.Text[FanoutItem]
+	// Status filters and sorts by status.
+	Status store.Text[FanoutItem]
+	// ResultJson filters and sorts by result_json.
+	ResultJson store.Text[FanoutItem]
+	// Version filters and sorts by version.
+	Version store.Column[int64, FanoutItem]
+}
+
+// FanoutItems is the typed handle for the fanout_items table.
+var FanoutItems = genruntime.NewTable[FanoutItem]("fanout_items", true, fanoutItemsColumns{
+	Tenant:        store.Text[FanoutItem]{Column: genruntime.NewColumn[string, FanoutItem]("tenant")},
+	ID:            store.Text[FanoutItem]{Column: genruntime.NewColumn[string, FanoutItem]("id")},
+	RunID:         store.Text[FanoutItem]{Column: genruntime.NewColumn[string, FanoutItem]("run_id")},
+	ItemKey:       store.Text[FanoutItem]{Column: genruntime.NewColumn[string, FanoutItem]("item_key")},
+	WorkerAgentID: store.Text[FanoutItem]{Column: genruntime.NewColumn[string, FanoutItem]("worker_agent_id")},
+	Status:        store.Text[FanoutItem]{Column: genruntime.NewColumn[string, FanoutItem]("status")},
+	ResultJson:    store.Text[FanoutItem]{Column: genruntime.NewColumn[string, FanoutItem]("result_json")},
+	Version:       genruntime.NewColumn[int64, FanoutItem]("version"),
+})
+
+type fanoutRunsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[FanoutRun]
+	// ID filters and sorts by id.
+	ID store.Text[FanoutRun]
+	// ExpectedCount filters and sorts by expected_count.
+	ExpectedCount store.Column[int32, FanoutRun]
+	// CompletedCount filters and sorts by completed_count.
+	CompletedCount store.Column[int32, FanoutRun]
+	// Status filters and sorts by status.
+	Status store.Text[FanoutRun]
+	// Version filters and sorts by version.
+	Version store.Column[int64, FanoutRun]
+}
+
+// FanoutRuns is the typed handle for the fanout_runs table.
+var FanoutRuns = genruntime.NewTable[FanoutRun]("fanout_runs", true, fanoutRunsColumns{
+	Tenant:         store.Text[FanoutRun]{Column: genruntime.NewColumn[string, FanoutRun]("tenant")},
+	ID:             store.Text[FanoutRun]{Column: genruntime.NewColumn[string, FanoutRun]("id")},
+	ExpectedCount:  genruntime.NewColumn[int32, FanoutRun]("expected_count"),
+	CompletedCount: genruntime.NewColumn[int32, FanoutRun]("completed_count"),
+	Status:         store.Text[FanoutRun]{Column: genruntime.NewColumn[string, FanoutRun]("status")},
+	Version:        genruntime.NewColumn[int64, FanoutRun]("version"),
 })
 
 type playbackCheckpointsColumns struct {

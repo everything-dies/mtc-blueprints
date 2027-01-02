@@ -29,6 +29,29 @@ type AccessAudit struct {
 	SafeMeta        []byte             `db:"safe_meta"`
 }
 
+type AgentBoard struct {
+	Tenant    string `db:"tenant"`
+	ID        string `db:"id"`
+	Topic     string `db:"topic"`
+	MaxPosts  int32  `db:"max_posts"`
+	PostCount int32  `db:"post_count"`
+	Status    string `db:"status"`
+	Version   int64  `db:"version"`
+}
+
+type AgentBoardPost struct {
+	Tenant       string `db:"tenant"`
+	ID           string `db:"id"`
+	BoardID      string `db:"board_id"`
+	Seq          int32  `db:"seq"`
+	AgentID      string `db:"agent_id"`
+	OwnerID      string `db:"owner_id"`
+	Kind         string `db:"kind"`
+	Body         string `db:"body"`
+	Consolidated bool   `db:"consolidated"`
+	Version      int64  `db:"version"`
+}
+
 type AgentCredential struct {
 	ID            string             `db:"id"`
 	OwnerID       string             `db:"owner_id"`
@@ -38,6 +61,17 @@ type AgentCredential struct {
 	Features      []string           `db:"features"`
 	Active        bool               `db:"active"`
 	UpdatedAt     pgtype.Timestamptz `db:"updated_at"`
+}
+
+type AgentMemoryChunk struct {
+	Tenant    string      `db:"tenant"`
+	ID        string      `db:"id"`
+	BoardID   string      `db:"board_id"`
+	Title     string      `db:"title"`
+	Content   string      `db:"content"`
+	Embedding []float32   `db:"embedding"`
+	SearchTsv interface{} `db:"search_tsv"`
+	Version   int64       `db:"version"`
 }
 
 type CatalogTerm struct {
@@ -93,6 +127,26 @@ type EnsureIntent struct {
 	ClosedAt       pgtype.Timestamptz `db:"closed_at"`
 	Tenant         string             `db:"tenant"`
 	PendingWrites  int32              `db:"pending_writes"`
+}
+
+type FanoutItem struct {
+	Tenant        string `db:"tenant"`
+	ID            string `db:"id"`
+	RunID         string `db:"run_id"`
+	ItemKey       string `db:"item_key"`
+	WorkerAgentID string `db:"worker_agent_id"`
+	Status        string `db:"status"`
+	ResultJson    string `db:"result_json"`
+	Version       int64  `db:"version"`
+}
+
+type FanoutRun struct {
+	Tenant         string `db:"tenant"`
+	ID             string `db:"id"`
+	ExpectedCount  int32  `db:"expected_count"`
+	CompletedCount int32  `db:"completed_count"`
+	Status         string `db:"status"`
+	Version        int64  `db:"version"`
 }
 
 type FlowGuard struct {
