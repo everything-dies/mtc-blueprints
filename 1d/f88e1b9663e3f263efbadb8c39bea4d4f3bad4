@@ -1,0 +1,16 @@
+internal/circle3/blood_kernel.go
+  h_c82b19fdcb9818 39-40
+internal/circle3/blood_kernel_test.go
+  h_c82b19fdcb9818 4-5,10-13,95-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1df88e1b9663e3f263efbadb8c39bea4d4f3bad4",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
