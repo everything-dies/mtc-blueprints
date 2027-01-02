@@ -156,6 +156,41 @@ loop:
 	if count != 0 {
 		t.Errorf("globex RLS failed: got %d posts", count)
 	}
+
+	// Verify ComputeLocalityHints + RenderBoardContext on the live board posts
+	var livePosts []circle2.BoardPost
+	errList := withTestTx(ctx, pool, tenant, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, "SELECT id, board_id, seq, agent_id, owner_id, kind, body, consolidated FROM public.agent_board_posts WHERE board_id = $1 ORDER BY seq", boardID)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var p circle2.BoardPost
+			if err := rows.Scan(&p.ID, &p.BoardID, &p.Seq, &p.AgentID, &p.OwnerID, &p.Kind, &p.Body, &p.Consolidated); err != nil {
+				return err
+			}
+			livePosts = append(livePosts, p)
+		}
+		return rows.Err()
+	})
+	if errList != nil {
+		t.Fatalf("list posts: %v", errList)
+	}
+
+	charter := "P1 Incident Charter"
+	ctxStr, prefixHash := circle2.RenderBoardContext(charter, livePosts)
+	if !strings.HasPrefix(ctxStr, charter) {
+		t.Errorf("expected rendered context to have charter prefix")
+	}
+
+	hints, errHints := circle2.ComputeLocalityHints([]byte("secret"), tenant, "wf-1", "planner", charter)
+	if errHints != nil {
+		t.Fatalf("ComputeLocalityHints: %v", errHints)
+	}
+	if hints.PrefixHash != prefixHash {
+		t.Errorf("prefix hash mismatch: %s != %s", hints.PrefixHash, prefixHash)
+	}
 }
 
 func Test12CompletenessBarrierPreventsDroppedItems(t *testing.T) {

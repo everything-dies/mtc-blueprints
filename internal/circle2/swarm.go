@@ -2,6 +2,14 @@
 package circle2
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"fmt"
+	"net/http"
+	"strings"
+
 	"context"
 	"encoding/json"
 	"errors"
@@ -55,6 +63,68 @@ const (
 	FanoutStatusRunning   FanoutStatus = "running"
 	FanoutStatusCompleted FanoutStatus = "completed"
 )
+
+type LocalityHints struct {
+	PromptCacheKey string
+	AgentRole      string
+	WorkflowID     string
+	PrefixHash     string
+}
+
+func ComputeLocalityHints(secret []byte, tenant, workflowID, agentRole, frozenPrefix string) (LocalityHints, error) {
+	if len(secret) == 0 || tenant == "" || workflowID == "" || agentRole == "" {
+		return LocalityHints{}, errors.New("empty secret, tenant, workflowID, or agentRole")
+	}
+
+	hash := sha256.Sum256([]byte(frozenPrefix))
+	prefixHash := hex.EncodeToString(hash[:])
+
+	mac := hmac.New(sha256.New, secret)
+
+	writeLengthPrefixed := func(s string) {
+		_ = binary.Write(mac, binary.BigEndian, int64(len(s)))
+		mac.Write([]byte(s))
+	}
+
+	writeLengthPrefixed(tenant)
+	writeLengthPrefixed(agentRole)
+	writeLengthPrefixed(prefixHash)
+
+	return LocalityHints{
+		PromptCacheKey: hex.EncodeToString(mac.Sum(nil)),
+		AgentRole:      agentRole,
+		WorkflowID:     workflowID,
+		PrefixHash:     prefixHash,
+	}, nil
+}
+
+func ApplyLocalityHeaders(h http.Header, hints LocalityHints) {
+	h.Set("X-Mtc-Locality-Key", hints.PromptCacheKey)
+	h.Set("X-Mtc-Agent-Role", hints.AgentRole)
+	h.Set("X-Mtc-Workflow-Id", hints.WorkflowID)
+	h.Set("X-Mtc-Prefix-Hash", hints.PrefixHash)
+}
+
+func RenderBoardContext(frozenCharter string, posts []BoardPost) (string, string) {
+	var sb strings.Builder
+	sb.WriteString(frozenCharter)
+
+	sorted := make([]BoardPost, len(posts))
+	copy(sorted, posts)
+	sort.SliceStable(sorted, func(i, j int) bool {
+		return sorted[i].Seq < sorted[j].Seq
+	})
+
+	for _, p := range sorted {
+		fmt.Fprintf(&sb, "\n---\nSeq: %d\nAgent: %s\nKind: %s\n\n%s\n", p.Seq, p.AgentID, p.Kind, p.Body)
+	}
+
+	ctxStr := sb.String()
+	hash := sha256.Sum256([]byte(frozenCharter))
+	prefixHash := hex.EncodeToString(hash[:])
+
+	return ctxStr, prefixHash
+}
 
 func withTenantTx(ctx context.Context, pool *pgxpool.Pool, tenant string, fn func(pgx.Tx) error) error {
 	if tenant == "" {

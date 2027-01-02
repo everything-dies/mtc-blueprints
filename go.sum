@@ -147,8 +147,8 @@ github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c4
 github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419/go.mod h1:UZVGjwWu2QV8PkGSlXmqWiSgqCGZe16TgIu4jDl3T5w=
 github.com/envoyproxy/protoc-gen-validate v1.3.3 h1:MVQghNeW+LZcmXe7SY1V36Z+WFMDjpqGAGacLe2T0ds=
 github.com/envoyproxy/protoc-gen-validate v1.3.3/go.mod h1:TsndJ/ngyIdQRhMcVVGDDHINPLWB7C82oDArY51KfB0=
-github.com/everything-dies/mechanization-takes-command v0.18.0 h1:TSnQfVRt/kofJMxVyGjpITkA5IkPDKeP/6rS+vOkodo=
-github.com/everything-dies/mechanization-takes-command v0.18.0/go.mod h1:3u//OmJ3vuhD6sbl8WZT/FsRIM2tfJHfSCRVeA4qGUo=
+github.com/everything-dies/mechanization-takes-command v0.20.0 h1:fyk8k5A8DfmCFHWuZSSGVl0uxIYm6GMx4vX3g9abY3k=
+github.com/everything-dies/mechanization-takes-command v0.20.0/go.mod h1:3u//OmJ3vuhD6sbl8WZT/FsRIM2tfJHfSCRVeA4qGUo=
 github.com/everything-dies/mtc-coalesce v0.2.0 h1:IKdEYMGPLh6xtESY62BSe1kA5uqHztlamoGGSqBUoVk=
 github.com/everything-dies/mtc-coalesce v0.2.0/go.mod h1:PXex48PT/DYHIaAI2vT7c8d4XW2BECanHtAhQNiVnW8=
 github.com/everything-dies/mtc-grpc v0.1.1 h1:ZQORtdZ4tIbg0QaEfvEtpZi4n7y3cuxMuPqtkM9D4O4=
@@ -157,8 +157,8 @@ github.com/everything-dies/mtc-guard v0.1.1 h1:m4xL+AlQMQGNhzDiQOtG2H53ntL7u7v38
 github.com/everything-dies/mtc-guard v0.1.1/go.mod h1:Tz3uORjkKpta5c5tg6zb6Ngh7hGht5mLxDDxp4J/cb8=
 github.com/everything-dies/mtc-rag v0.2.2 h1:7j0SDTulgIXs4oGO/+TV5VB6cv+6efLuvL8Tkd18Ilc=
 github.com/everything-dies/mtc-rag v0.2.2/go.mod h1:bJkiu8IEb0dAhJRInV55SoZAutWUF2DaZ7i57QDXwbs=
-github.com/everything-dies/mtc-realtime v0.2.0 h1:C2SUPNnHwCa1yCzjZ+qkqzVyIfAjpq0sE1PjjGKHo90=
-github.com/everything-dies/mtc-realtime v0.2.0/go.mod h1:GGNuYFgopPEoNeXVN7TtEjm5KKNjPF8DWlnX0BwiYAg=
+github.com/everything-dies/mtc-realtime v0.3.0 h1:ktMuV9+GSgRaS0Ervmvw0QbG6P90g48+s6gLKUGOww4=
+github.com/everything-dies/mtc-realtime v0.3.0/go.mod h1:GGNuYFgopPEoNeXVN7TtEjm5KKNjPF8DWlnX0BwiYAg=
 github.com/failsafe-go/failsafe-go v0.9.8 h1:NzahTEc+vg6FqCJV0Sy9mgwcaCemB81c8iSHWTF/urU=
 github.com/failsafe-go/failsafe-go v0.9.8/go.mod h1:wMKUFRbxxjWwvwhJttSiim9BaQssrlZV4lk0IwPkwUc=
 github.com/fatih/color v1.19.0 h1:Zp3PiM21/9Ld6FzSKyL5c/BULoe/ONr9KlbYVOfG8+w=

@@ -9,12 +9,12 @@ tool (
 )
 
 require (
-	github.com/everything-dies/mechanization-takes-command v0.18.0
+	github.com/everything-dies/mechanization-takes-command v0.20.0
 	github.com/everything-dies/mtc-coalesce v0.2.0
 	github.com/everything-dies/mtc-grpc v0.1.1
 	github.com/everything-dies/mtc-guard v0.1.1
 	github.com/everything-dies/mtc-rag v0.2.2
-	github.com/everything-dies/mtc-realtime v0.2.0
+	github.com/everything-dies/mtc-realtime v0.3.0
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/riverqueue/river v0.51.2
