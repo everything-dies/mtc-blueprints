@@ -13,7 +13,9 @@ require (
 	github.com/everything-dies/mtc-coalesce v0.2.0
 	github.com/everything-dies/mtc-grpc v0.1.1
 	github.com/everything-dies/mtc-guard v0.1.1
+	github.com/everything-dies/mtc-rag v0.2.2
 	github.com/everything-dies/mtc-realtime v0.2.0
+	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/riverqueue/river v0.51.2
 	github.com/tetratelabs/wazero v1.12.0
@@ -67,7 +69,6 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/google/cel-go v0.28.0 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/google/uuid v1.6.0 // indirect
 	github.com/huandu/go-clone v1.7.3 // indirect
 	github.com/huandu/go-sqlbuilder v1.47.2 // indirect
 	github.com/huandu/xstrings v1.4.0 // indirect

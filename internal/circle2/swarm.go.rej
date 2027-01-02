@@ -1,0 +1,55 @@
+@@ -165,13 +165,13 @@
+ 		var posts []BoardPost
+ 		for rows.Next() {
+ 			var p BoardPost
+-			if errS := rows.Scan(&p.ID, &p.BoardID, &p.Seq, &p.AgentID, &p.OwnerID, &p.Kind, &p.Body, &p.Consolidated); errS != nil {
+-				return errS
++			if errScan := rows.Scan(&p.ID, &p.BoardID, &p.Seq, &p.AgentID, &p.OwnerID, &p.Kind, &p.Body, &p.Consolidated); errScan != nil {
++				return errScan
+ 			}
+ 			posts = append(posts, p)
+ 		}
+-		if errE := rows.Err(); errE != nil {
+-			return errE
++		if errRows := rows.Err(); errRows != nil {
++			return errRows
+ 		}
+ 
+ 		if len(posts) == 0 {
+@@ -183,9 +183,9 @@
+ 			for _, d := range drafts {
+ 				texts = append(texts, d.Title+" "+d.Content)
+ 			}
+-			embeddings, errEmb := embedder.Embed(ctx, texts)
+-			if errEmb != nil {
+-				return errEmb
++			embeddings, errEmbed := embedder.Embed(ctx, texts)
++			if errEmbed != nil {
++				return errEmbed
+ 			}
+ 
+ 			for i, d := range drafts {
+@@ -227,9 +227,9 @@
+ func (s *SwarmBoard) RecallMemory(ctx context.Context, tenant, boardID, query string, embedder rag.Embedder, limit int) ([]MemoryHit, error) {
+ 	var hits []MemoryHit
+ 	err := withTenantTx(ctx, s.pool, tenant, func(tx pgx.Tx) error {
+-		embeddings, errEmb := embedder.Embed(ctx, []string{query})
+-		if errEmb != nil {
+-			return errEmb
++		embeddings, errEmbed := embedder.Embed(ctx, []string{query})
++		if errEmbed != nil {
++			return errEmbed
+ 		}
+ 		emb := embeddings[0]
+ 
+@@ -254,8 +254,8 @@
+ 		for rows.Next() {
+ 			var h MemoryHit
+ 			var lexScore, denseScore float32
+-			if errS := rows.Scan(&h.ID, &h.Title, &h.Content, &lexScore, &denseScore); errS != nil {
+-				return errS
++			if errScan := rows.Scan(&h.ID, &h.Title, &h.Content, &lexScore, &denseScore); errScan != nil {
++				return errScan
+ 			}
+ 			hitMap[h.ID] = h
+ 			lexicalResults = append(lexicalResults, rag.Candidate{ID: h.ID, Score: lexScore})

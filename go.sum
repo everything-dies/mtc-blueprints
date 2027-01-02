@@ -155,6 +155,8 @@ github.com/everything-dies/mtc-grpc v0.1.1 h1:ZQORtdZ4tIbg0QaEfvEtpZi4n7y3cuxMuP
 github.com/everything-dies/mtc-grpc v0.1.1/go.mod h1:Ib49fEHAsJwx/jedz/r7GcYA2PcGnW2J0+4ItKEPj0Y=
 github.com/everything-dies/mtc-guard v0.1.1 h1:m4xL+AlQMQGNhzDiQOtG2H53ntL7u7v3870EgfyYFL0=
 github.com/everything-dies/mtc-guard v0.1.1/go.mod h1:Tz3uORjkKpta5c5tg6zb6Ngh7hGht5mLxDDxp4J/cb8=
+github.com/everything-dies/mtc-rag v0.2.2 h1:7j0SDTulgIXs4oGO/+TV5VB6cv+6efLuvL8Tkd18Ilc=
+github.com/everything-dies/mtc-rag v0.2.2/go.mod h1:bJkiu8IEb0dAhJRInV55SoZAutWUF2DaZ7i57QDXwbs=
 github.com/everything-dies/mtc-realtime v0.2.0 h1:C2SUPNnHwCa1yCzjZ+qkqzVyIfAjpq0sE1PjjGKHo90=
 github.com/everything-dies/mtc-realtime v0.2.0/go.mod h1:GGNuYFgopPEoNeXVN7TtEjm5KKNjPF8DWlnX0BwiYAg=
 github.com/failsafe-go/failsafe-go v0.9.8 h1:NzahTEc+vg6FqCJV0Sy9mgwcaCemB81c8iSHWTF/urU=

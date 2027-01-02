@@ -11,7 +11,7 @@ We do **not** build a "God Framework". We draw razor-sharp compiler-enforced bou
 
 One consistent design from 1 to 1,000 to 1,000,000. These blueprints prove how far a monolithic PostgreSQL database can take you when correctly leveraged before complex distributed systems are strictly required. They do not replace Meta's TAO, WhatsApp's Erlang/BEAM edge, Netflix's multi-region Cassandra, or vLLM's GPU KV-cache scheduler.
 
-## The 9 Blueprints
+## The Blueprints
 
 | Blueprint | Circle 1 & 2 Primitives | Circle 3 Alliance | Live Verification | Honest Scale Limit |
 |-----------|-------------------------|-------------------|-------------------|--------------------|
@@ -26,6 +26,7 @@ One consistent design from 1 to 1,000 to 1,000,000. These blueprints prove how f
 | [09. YouTube ABR](./blueprints/09-youtube-abr) | `mtc-blob`, outbox-dispatched durable state machine flow | FFmpeg (HLS master.m3u8), RustFS S3 | `go test -race -run TestTranscode` | FFmpeg transcoding worker capacity |
 | [Bonus 10: Polyglot Rust (`tonic`) gRPC Bridge](./polyglot/rust-grpc) | `mtc-grpc@v0.1.1` zero-drift `service.proto` over HTTP/2 | Rust `tonic` client (0 CGo) | `go test -race -run TestPolyglot10` | Clean out-of-process RPC seam for Rust/C++/Python sidecars |
 | [Bonus 11: Polyglot Blood (`0.0.30`) HTTP + `wasm32` Bridge](./polyglot/blood) | Zero-drift `generated.blood` (`needs { http.Client }`) + `wazero` (0 CGo, 0 host imports) | Native Blood HTTP client + `5.2 KB` Blood `wasm32` kernel (`caps: []`, 0 heap allocs) | `go test -race -run "TestBlood\|TestPolyglot11"` | Triple capability isolation (`needs {}` + WASM + `mtc` tx wall); ~1–5 µs WASM boundary vs. native sidecar |
+| [Bonus 12: Bounded Multi-Agent Swarm Backend](./blueprints/12-bounded-agent-swarm) | `mtc-rag` Adaptive RRF, `mtc-realtime` pgbus, PG 17 `FORCE RLS` transaction bounds | Local Agent Worker Fanout | `go test -race -run Test12` | Predictable transactional bounded memory / coordination |
 
 ## Quickstart
 

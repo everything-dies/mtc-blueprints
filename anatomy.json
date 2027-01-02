@@ -2,7 +2,7 @@
   "v": 1,
   "service": "github.com/everything-dies/mtc-blueprints",
   "repoUrl": "https://github.com/everything-dies/mtc-blueprints/blob/main",
-  "fingerprint": "53a7235720aa",
+  "fingerprint": "b6910ab31d27",
   "audit": {
     "trustedBase": [
       {
@@ -88,6 +88,425 @@
     "astGuardrails": "PASS"
   },
   "tables": [
+    {
+      "id": "t:agent_board_posts",
+      "name": "agent_board_posts",
+      "file": "store/migrations/00002_swarm_coordination.sql",
+      "line": 16,
+      "handle": "AgentBoardPosts",
+      "domain": "agent",
+      "kind": "table",
+      "scope": "tenant",
+      "rls": true,
+      "postgis": false,
+      "pk": [
+        "tenant",
+        "id"
+      ],
+      "guarded": null,
+      "heat": 0,
+      "readers": 0,
+      "writers": 0,
+      "hazards": {
+        "serializable": 0,
+        "lock": 0,
+        "replace": 0,
+        "claim": 0,
+        "fanout": 0,
+        "guard": 0,
+        "outsideTx": 0,
+        "occ": 0,
+        "upsert": 0
+      },
+      "cyclicFK": false,
+      "fingerprint": "68abaca76823",
+      "columns": [
+        {
+          "name": "tenant",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "current_setting('app.tenant')",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "id",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "board_id",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "seq",
+          "type": "integer",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "agent_id",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "owner_id",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "consolidated",
+          "type": "boolean",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "false",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "version",
+          "type": "bigint",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "1",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        }
+      ],
+      "fks": [],
+      "indexes": [
+        {
+          "name": "idx_agent_board_posts_board_unconsolidated",
+          "cols": [
+            "tenant",
+            "board_id",
+            "consolidated",
+            "seq"
+          ],
+          "method": "btree",
+          "unique": false,
+          "partial": false
+        }
+      ]
+    },
+    {
+      "id": "t:agent_boards",
+      "name": "agent_boards",
+      "file": "store/migrations/00002_swarm_coordination.sql",
+      "line": 5,
+      "handle": "AgentBoards",
+      "domain": "agent",
+      "kind": "table",
+      "scope": "tenant",
+      "rls": true,
+      "postgis": false,
+      "pk": [
+        "tenant",
+        "id"
+      ],
+      "guarded": null,
+      "heat": 0,
+      "readers": 0,
+      "writers": 0,
+      "hazards": {
+        "serializable": 0,
+        "lock": 0,
+        "replace": 0,
+        "claim": 0,
+        "fanout": 0,
+        "guard": 0,
+        "outsideTx": 0,
+        "occ": 0,
+        "upsert": 0
+      },
+      "cyclicFK": false,
+      "fingerprint": "7670eed11029",
+      "columns": [
+        {
+          "name": "tenant",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "current_setting('app.tenant')",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "id",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "topic",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "max_posts",
+          "type": "integer",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "post_count",
+          "type": "integer",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "0",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "open",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "version",
+          "type": "bigint",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "1",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        }
+      ],
+      "fks": [],
+      "indexes": []
+    },
+    {
+      "id": "t:agent_memory_chunks",
+      "name": "agent_memory_chunks",
+      "file": "store/migrations/00002_swarm_coordination.sql",
+      "line": 33,
+      "handle": "AgentMemoryChunks",
+      "domain": "agent",
+      "kind": "table",
+      "scope": "tenant",
+      "rls": true,
+      "postgis": false,
+      "pk": [
+        "tenant",
+        "id"
+      ],
+      "guarded": null,
+      "heat": 0,
+      "readers": 0,
+      "writers": 0,
+      "hazards": {
+        "serializable": 0,
+        "lock": 0,
+        "replace": 0,
+        "claim": 0,
+        "fanout": 0,
+        "guard": 0,
+        "outsideTx": 0,
+        "occ": 0,
+        "upsert": 0
+      },
+      "cyclicFK": false,
+      "fingerprint": "dcb49f2d5bb3",
+      "columns": [
+        {
+          "name": "tenant",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "current_setting('app.tenant')",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "id",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "board_id",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "embedding",
+          "type": "real[]",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "search_tsv",
+          "type": "tsvector",
+          "notNull": false,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "version",
+          "type": "bigint",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "1",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        }
+      ],
+      "fks": [],
+      "indexes": [
+        {
+          "name": "idx_agent_memory_chunks_board",
+          "cols": [
+            "tenant",
+            "board_id"
+          ],
+          "method": "btree",
+          "unique": false,
+          "partial": false
+        },
+        {
+          "name": "idx_agent_memory_chunks_tsv",
+          "cols": [
+            "search_tsv"
+          ],
+          "method": "gin",
+          "unique": false,
+          "partial": false
+        }
+      ]
+    },
     {
       "id": "t:catalog_terms",
       "name": "catalog_terms",
@@ -367,6 +786,245 @@
           "pk": false,
           "fk": "",
           "default": "0",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "version",
+          "type": "bigint",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "1",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        }
+      ],
+      "fks": [],
+      "indexes": []
+    },
+    {
+      "id": "t:fanout_items",
+      "name": "fanout_items",
+      "file": "store/migrations/00002_swarm_coordination.sql",
+      "line": 58,
+      "handle": "FanoutItems",
+      "domain": "fanout",
+      "kind": "table",
+      "scope": "tenant",
+      "rls": true,
+      "postgis": false,
+      "pk": [
+        "tenant",
+        "id"
+      ],
+      "guarded": null,
+      "heat": 0,
+      "readers": 0,
+      "writers": 0,
+      "hazards": {
+        "serializable": 0,
+        "lock": 0,
+        "replace": 0,
+        "claim": 0,
+        "fanout": 0,
+        "guard": 0,
+        "outsideTx": 0,
+        "occ": 0,
+        "upsert": 0
+      },
+      "cyclicFK": false,
+      "fingerprint": "fed5d79572e4",
+      "columns": [
+        {
+          "name": "tenant",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "current_setting('app.tenant')",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "id",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "run_id",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "item_key",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "worker_agent_id",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "pending",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "result_json",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "{}",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "version",
+          "type": "bigint",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "1",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        }
+      ],
+      "fks": [],
+      "indexes": [
+        {
+          "name": "idx_fanout_items_run",
+          "cols": [
+            "tenant",
+            "run_id"
+          ],
+          "method": "btree",
+          "unique": false,
+          "partial": false
+        }
+      ]
+    },
+    {
+      "id": "t:fanout_runs",
+      "name": "fanout_runs",
+      "file": "store/migrations/00002_swarm_coordination.sql",
+      "line": 48,
+      "handle": "FanoutRuns",
+      "domain": "fanout",
+      "kind": "table",
+      "scope": "tenant",
+      "rls": true,
+      "postgis": false,
+      "pk": [
+        "tenant",
+        "id"
+      ],
+      "guarded": null,
+      "heat": 0,
+      "readers": 0,
+      "writers": 0,
+      "hazards": {
+        "serializable": 0,
+        "lock": 0,
+        "replace": 0,
+        "claim": 0,
+        "fanout": 0,
+        "guard": 0,
+        "outsideTx": 0,
+        "occ": 0,
+        "upsert": 0
+      },
+      "cyclicFK": false,
+      "fingerprint": "b366b528a33e",
+      "columns": [
+        {
+          "name": "tenant",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "current_setting('app.tenant')",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "id",
+          "type": "text",
+          "notNull": true,
+          "pk": true,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "expected_count",
+          "type": "integer",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "completed_count",
+          "type": "integer",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "0",
+          "guarded": false,
+          "spatial": false,
+          "srid": 0
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "notNull": true,
+          "pk": false,
+          "fk": "",
+          "default": "running",
           "guarded": false,
           "spatial": false,
           "srid": 0
@@ -2600,6 +3258,33 @@
     {
       "severity": "INFO",
       "code": "ORPHAN_TABLE",
+      "title": "Schema table agent_board_posts has no static feature references",
+      "detail": "Defined in SQL migrations without direct or lib-transitive table handle calls.",
+      "targets": [
+        "t:agent_board_posts"
+      ]
+    },
+    {
+      "severity": "INFO",
+      "code": "ORPHAN_TABLE",
+      "title": "Schema table agent_boards has no static feature references",
+      "detail": "Defined in SQL migrations without direct or lib-transitive table handle calls.",
+      "targets": [
+        "t:agent_boards"
+      ]
+    },
+    {
+      "severity": "INFO",
+      "code": "ORPHAN_TABLE",
+      "title": "Schema table agent_memory_chunks has no static feature references",
+      "detail": "Defined in SQL migrations without direct or lib-transitive table handle calls.",
+      "targets": [
+        "t:agent_memory_chunks"
+      ]
+    },
+    {
+      "severity": "INFO",
+      "code": "ORPHAN_TABLE",
       "title": "Schema table chat_read_cursors has no static feature references",
       "detail": "Defined in SQL migrations without direct or lib-transitive table handle calls.",
       "targets": [
@@ -2613,6 +3298,24 @@
       "detail": "Defined in SQL migrations without direct or lib-transitive table handle calls.",
       "targets": [
         "t:driver_locations"
+      ]
+    },
+    {
+      "severity": "INFO",
+      "code": "ORPHAN_TABLE",
+      "title": "Schema table fanout_items has no static feature references",
+      "detail": "Defined in SQL migrations without direct or lib-transitive table handle calls.",
+      "targets": [
+        "t:fanout_items"
+      ]
+    },
+    {
+      "severity": "INFO",
+      "code": "ORPHAN_TABLE",
+      "title": "Schema table fanout_runs has no static feature references",
+      "detail": "Defined in SQL migrations without direct or lib-transitive table handle calls.",
+      "targets": [
+        "t:fanout_runs"
       ]
     },
     {
